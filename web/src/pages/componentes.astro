@@ -1,0 +1,67 @@
+---
+// Component showcase with fictional financial data (RNF-01); Base already sets noindex.
+import Base from '../layouts/Base.astro';
+import GraficoBarras from '../components/GraficoBarras.astro';
+import GraficoLinha from '../components/GraficoLinha.astro';
+import KpiCard from '../components/KpiCard.astro';
+import Tabela from '../components/Tabela.astro';
+
+const meses = ['jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const receita = [182000, 175500, 190300, 201800, 196400, 214900];
+const despesa = [141200, 150800, 146900, 155300, 160100, 158700];
+const resultado = receita.map((valor, i) => valor - (despesa[i] ?? 0));
+---
+
+<Base titulo="Componentes">
+  <h1 class="text-2xl font-semibold">Componentes</h1>
+  <p class="mt-1 text-sm text-gray-600">Dados fictícios para demonstração.</p>
+
+  <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <KpiCard rotulo="Receita" valor={214900} anterior={196400} formato="moeda" />
+    <KpiCard
+      rotulo="Despesa"
+      valor={158700}
+      anterior={160100}
+      formato="moeda"
+      melhorQuando="menor"
+    />
+    <KpiCard rotulo="Margem" valor={0.2615} anterior={0.1848} formato="percentual" />
+    <KpiCard rotulo="Notas emitidas" valor={1284} anterior={1284} />
+  </section>
+
+  <section class="mt-6 grid gap-4 lg:grid-cols-2">
+    <GraficoLinha
+      titulo="Resultado mensal"
+      categorias={meses}
+      series={[{ nome: 'Resultado', valores: resultado }]}
+      formato="moeda"
+    />
+    <GraficoBarras
+      titulo="Receita x despesa"
+      categorias={meses}
+      series={[
+        { nome: 'Receita', valores: receita },
+        { nome: 'Despesa', valores: despesa },
+      ]}
+      formato="moeda"
+    />
+  </section>
+
+  <section class="mt-6">
+    <Tabela
+      legenda="Resumo mensal"
+      colunas={[
+        { chave: 'mes', rotulo: 'Mês' },
+        { chave: 'receita', rotulo: 'Receita', formato: 'moeda' },
+        { chave: 'despesa', rotulo: 'Despesa', formato: 'moeda' },
+        { chave: 'resultado', rotulo: 'Resultado', formato: 'moeda' },
+      ]}
+      linhas={meses.map((mes, i) => ({
+        mes,
+        receita: receita[i] ?? 0,
+        despesa: despesa[i] ?? 0,
+        resultado: resultado[i] ?? 0,
+      }))}
+    />
+  </section>
+</Base>

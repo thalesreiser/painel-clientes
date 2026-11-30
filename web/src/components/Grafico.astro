@@ -1,0 +1,52 @@
+---
+// Shared base for GraficoLinha and GraficoBarras: ECharts island + hidden data table fallback.
+import { formatarValor, type FormatoValor } from '../lib/formato.ts';
+import type { ConfigGrafico, SerieGrafico } from '../lib/opcoes-grafico.ts';
+
+export interface Props {
+  tipo: ConfigGrafico['tipo'];
+  titulo: string;
+  categorias: string[];
+  series: SerieGrafico[];
+  formato?: FormatoValor;
+  /** Short text summary read by screen readers instead of the drawing. */
+  descricao?: string;
+}
+
+const { tipo, titulo, categorias, series, formato = 'numero', descricao } = Astro.props;
+const config: ConfigGrafico = { tipo, categorias, series, formato };
+const rotulo = descricao ?? `Gráfico de ${tipo === 'linha' ? 'linha' : 'barras'}: ${titulo}`;
+---
+
+<figure class="rounded border border-gray-200 p-4">
+  <figcaption class="mb-2 text-sm font-semibold text-gray-700">{titulo}</figcaption>
+  <div class="h-64 w-full" role="img" aria-label={rotulo} data-grafico={JSON.stringify(config)}>
+  </div>
+  <table class="sr-only">
+    <caption>{titulo}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Período</th>
+        {series.map((serie) => <th scope="col">{serie.nome}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        categorias.map((categoria, i) => (
+          <tr>
+            <th scope="row">{categoria}</th>
+            {series.map((serie) => (
+              <td>{formatarValor(serie.valores[i] ?? 0, formato)}</td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</figure>
+
+<script>
+  import { iniciarGraficos } from '../lib/graficos.ts';
+
+  iniciarGraficos();
+</script>
