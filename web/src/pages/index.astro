@@ -64,12 +64,14 @@ const comparativoTabela = (mes: string) => {
     return { periodo: `${rotulo} (${rotuloMes(mesBloco)})`, ...totais };
   });
 };
+const exemplo = financeiro.exemplo ? ' · Dados fictícios de exemplo' : '';
 const vistas = meses.map((mes) => ({
   mes,
   oculto: mes !== mesRef,
   kpis: montarKpis(dados, cliente.kpis_ativos, mes),
   comparativo: comparativoTabela(mes),
   categorias: categoriasDoMes(mes),
+  subtitulo: `Referência: ${rotuloMes(mes)}${exemplo}`,
 }));
 const vistasComparativo = ativo('comparativo_ano_anterior') ? vistas : [];
 const vistasCategorias = ativo('top_categorias') ? vistas : [];
@@ -80,7 +82,6 @@ if (ativo('fluxo_caixa_realizado')) {
 if (ativo('fluxo_caixa_previsto')) {
   seriesFluxo.push({ nome: 'Previsto', valores: fluxo.previsto });
 }
-const exemplo = financeiro.exemplo ? ' · Dados fictícios de exemplo' : '';
 const iso = dados.meta.dt_atualizacao;
 const atualizacao = rotuloAtualizacao(iso, cliente.fuso);
 const janelas = [
@@ -94,7 +95,9 @@ const janelas = [
 <Base>
   <h1 class="text-xl font-semibold sm:text-2xl">{cliente.nome}</h1>
   <div class="mt-1 text-sm text-gray-600">
-    <p>Referência: <span data-rotulo-mes>{rotuloMes(mesRef)}</span>{exemplo}</p>
+    {vistas.map((vista) => (
+      <p data-periodo={vista.mes} hidden={vista.oculto}>{vista.subtitulo}</p>
+    ))}
     <p>
       Última atualização:
       <time datetime={iso}>{atualizacao}</time>
@@ -239,9 +242,6 @@ const janelas = [
     const mes = selecao.value;
     document.querySelectorAll<HTMLElement>('[data-periodo]').forEach((elemento) => {
       elemento.hidden = elemento.dataset.periodo !== mes;
-    });
-    document.querySelectorAll('[data-rotulo-mes]').forEach((elemento) => {
-      elemento.textContent = selecao.selectedOptions[0]?.text.trim() ?? '';
     });
     if (grafico && completo) {
       // Month options follow the chart categories, so the option index is the chart index.
