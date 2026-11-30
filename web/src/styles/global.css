@@ -150,13 +150,13 @@ body {
 @utility pill-gain {
   background-color: var(--aurora-gain-bg);
   color: var(--aurora-gain-text);
-  border-radius: calc(infinity * 1px);
+  border-radius: calc(infinity* 1px);
 }
 
 @utility pill-increase {
   background-color: var(--aurora-increase-bg);
   color: var(--aurora-increase-text);
-  border-radius: calc(infinity * 1px);
+  border-radius: calc(infinity* 1px);
 }
 
 /* Entrance of cards: a short fade and rise, off under reduced motion. */
