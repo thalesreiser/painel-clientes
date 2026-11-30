@@ -57,9 +57,25 @@ jobs:
           python-version-file: .python-version
           enable-cache: true
       - run: uv sync --locked
-      # TODO: once demo seeds/models exist, run dbt build per demo (matrix over clientes/).
       - run: uv run dbt parse --project-dir dbt --profiles-dir dbt
-      - run: uv run dbt build --project-dir dbt --profiles-dir dbt
+      - run: uv run python -m pipeline.gerador_demo --saida dados/
+      # One DuckDB file per demo; only the financeiro template is in scope.
+      - name: Ingest and dbt build each financeiro demo
+        run: |
+          for json in clientes/*.json; do
+            id=$(jq -r .id "$json")
+            template=$(jq -r .template "$json")
+            if [ "$template" != financeiro ]; then
+              echo "::notice::Skipping $id (template $template is out of scope)."
+              continue
+            fi
+            export PAINEL_DUCKDB="$PWD/dados/$id.duckdb"
+            echo "::group::$id"
+            uv run python -m pipeline.ingest --cliente "$json" --dados .
+            uv run dbt build --project-dir dbt --profiles-dir dbt \
+              --select tag:financeiro tag:comum --vars '{dt_referencia: 2026-11-20}'
+            echo "::endgroup::"
+          done
 
   demos:
     name: demos
