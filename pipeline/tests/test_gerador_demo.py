@@ -33,7 +33,6 @@ def test_lancamentos_mix() -> None:
     assert any("," in linha["vl_lancamento"] for linha in linhas)
 
 
-
 def test_main_writes_csv(tmp_path: Path) -> None:
     g.main(["--saida", str(tmp_path)])
     assert (tmp_path / "demo-bpo" / "lancamentos.csv").read_bytes() == g.csv_lancamentos()
