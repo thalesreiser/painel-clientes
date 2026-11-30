@@ -9,8 +9,10 @@ import { carregarCliente } from '../lib/cliente.ts';
 import { carregarFinanceiro } from '../lib/carregar-financeiro.ts';
 import {
   comparativoDoMes,
+  mesExportado,
   mesesDisponiveis,
   montarKpis,
+  notaPosicao,
   rotuloAtualizacao,
   rotuloDia,
   rotuloMes,
@@ -55,15 +57,19 @@ const categoriasDoMes = (mes: string) => {
 const comparativoTabela = (mes: string) => {
   const blocos = comparativoDoMes(dados, mes);
   const periodos = [
-    [mes === atual ? 'Mês atual' : 'Mês selecionado', 'atual'],
+    ['', 'atual'],
     ['Mês anterior', 'mes_anterior'],
     ['Mesmo mês do ano anterior', 'mesmo_mes_ano_anterior'],
   ] as const;
   return periodos.map(([rotulo, chave]) => {
     const { mes: mesBloco, ...totais } = blocos[chave];
-    return { periodo: `${rotulo} (${rotuloMes(mesBloco)})`, ...totais };
+    const periodo = rotulo ? `${rotulo} (${rotuloMes(mesBloco)})` : rotuloMes(mesBloco);
+    // Months outside the export show a dash instead of a zero-filled amount.
+    if (mesExportado(dados, mesBloco)) return { periodo, ...totais };
+    return { periodo, receita: '–', despesa: '–', resultado: '–' };
   });
 };
+const posicao = notaPosicao(dados);
 const exemplo = financeiro.exemplo ? ' · Dados fictícios de exemplo' : '';
 const vistas = meses.map((mes) => ({
   mes,
@@ -96,7 +102,9 @@ const janelas = [
   <h1 class="text-xl font-semibold sm:text-2xl">{cliente.nome}</h1>
   <div class="mt-1 text-sm text-gray-600">
     {vistas.map((vista) => (
-      <p data-periodo={vista.mes} hidden={vista.oculto}>{vista.subtitulo}</p>
+      <p data-periodo={vista.mes} hidden={vista.oculto}>
+        {vista.subtitulo}
+      </p>
     ))}
     <p>
       Última atualização:
@@ -109,7 +117,9 @@ const janelas = [
       Mês
       <select name="mes" class="rounded border border-gray-300 px-2 py-1">
         {meses.map((mes) => (
-          <option value={mes} selected={mes === mesRef}>{rotuloMes(mes)}</option>
+          <option value={mes} selected={mes === mesRef}>
+            {rotuloMes(mes)}
+          </option>
         ))}
       </select>
     </label>
@@ -142,6 +152,7 @@ const janelas = [
           formato={kpi.formato}
           anterior={kpi.anterior}
           melhorQuando={kpi.melhorQuando}
+          nota={kpi.nota}
         />
       ))}
     </section>
@@ -167,6 +178,7 @@ const janelas = [
         categorias={fluxo.categorias}
         series={seriesFluxo}
         formato="moeda"
+        nota={posicao}
       />
     )}
   </section>
@@ -191,7 +203,10 @@ const janelas = [
     <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
       {ativo('contas_pagar_vencidas') && (
         <div>
-          <h2 class="mb-2 text-lg font-semibold">Contas a pagar vencidas</h2>
+          <h2 class="mb-2 text-lg font-semibold">
+            Contas a pagar vencidas
+            <span class="text-sm font-normal text-gray-500">· {posicao}</span>
+          </h2>
           <Tabela
             legenda="Maiores contas a pagar vencidas"
             colunas={colunasVencidos}
@@ -201,7 +216,10 @@ const janelas = [
       )}
       {ativo('contas_receber_vencidas') && (
         <div>
-          <h2 class="mb-2 text-lg font-semibold">Contas a receber vencidas</h2>
+          <h2 class="mb-2 text-lg font-semibold">
+            Contas a receber vencidas
+            <span class="text-sm font-normal text-gray-500">· {posicao}</span>
+          </h2>
           <Tabela
             legenda="Maiores contas a receber vencidas"
             colunas={colunasVencidos}

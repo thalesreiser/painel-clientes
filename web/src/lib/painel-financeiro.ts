@@ -9,6 +9,8 @@ export interface KpiPainel {
   formato: FormatoValor;
   anterior?: number;
   melhorQuando: 'maior' | 'menor';
+  /** Small note under the value, e.g. the reference date of a snapshot card. */
+  nota?: string;
 }
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -50,6 +52,18 @@ export function deslocarMes(mes: string, meses: number): string {
   const [ano = 0, numero = 1] = mes.split('-').map(Number);
   const total = ano * 12 + numero - 1 + meses;
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
+}
+
+/** Reference date of the snapshot sections that ignore the month filter: "posição em 31/10". */
+export function notaPosicao(dados: DadosFinanceiro): string {
+  return `posição em ${rotuloDia(dados.meta.dt_referencia, false)}`;
+}
+
+/** True when the month's totals are in the export (otherwise they are zero-filled). */
+export function mesExportado(dados: DadosFinanceiro, mes: string): boolean {
+  return [...dados.resultado_mensal, ...Object.values(dados.comparativo)].some(
+    (t) => t.mes === mes,
+  );
 }
 
 /**
@@ -120,6 +134,14 @@ export function montarKpis(
       'menor',
     ),
   };
+  for (const chave of [
+    'fluxo_caixa_previsto',
+    'contas_pagar_vencidas',
+    'contas_receber_vencidas',
+  ]) {
+    const card = cards[chave];
+    if (card) card.nota = notaPosicao(dados);
+  }
   return kpisAtivos.flatMap((chave) => cards[chave] ?? []);
 }
 
