@@ -15,20 +15,29 @@ interface Props {
 
 const { rotulo, valor, formato = 'numero', anterior, melhorQuando = 'maior', nota } = Astro.props;
 const indicador = anterior === undefined ? null : indicadorVariacao(valor, anterior, melhorQuando);
-const cores = { boa: 'text-green-700', ruim: 'text-red-700', neutra: 'text-gray-600' };
+// Worse stays red until decision B; Aurora's ember would be 'pill-increase'.
+const cores = {
+  boa: 'pill-gain',
+  ruim: 'rounded-full bg-ruby-50 text-ruby-700',
+  neutra: 'rounded-full bg-dusk-100 text-dusk-600',
+};
 const setas = { alta: '▲', baixa: '▼', estavel: '–' };
 ---
 
-<div class="rounded border border-t-4 border-gray-200 border-t-primaria p-4">
-  <p class="text-sm text-gray-600">{rotulo}</p>
-  <p class="mt-1 text-2xl font-semibold tabular-nums">{formatarValor(valor, formato)}</p>
+<div class="surface-glass motion-enter border-t-4 border-t-primaria p-5">
+  <p class="text-sm font-medium text-dusk-500">{rotulo}</p>
+  <p class="mt-1 text-3xl font-semibold tracking-tight text-dusk-900 tabular-nums">
+    {formatarValor(valor, formato)}
+  </p>
   {indicador && (
-    <p class={`mt-1 text-sm tabular-nums ${cores[indicador.avaliacao]}`}>
+    <p
+      class={`mt-2 inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium tabular-nums ${cores[indicador.avaliacao]}`}
+    >
       <span aria-hidden="true">
         {setas[indicador.tendencia]} {indicador.texto}
       </span>
       <span class="sr-only">{indicador.descricao}</span>
     </p>
   )}
-  {nota && <p class="mt-1 text-xs text-gray-500">{nota}</p>}
+  {nota && <p class="mt-2 text-xs text-dusk-500">{nota}</p>}
 </div>

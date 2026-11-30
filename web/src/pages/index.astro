@@ -70,14 +70,13 @@ const comparativoTabela = (mes: string) => {
   });
 };
 const posicao = notaPosicao(dados);
-const exemplo = financeiro.exemplo ? ' · Dados fictícios de exemplo' : '';
 const vistas = meses.map((mes) => ({
   mes,
   oculto: mes !== mesRef,
   kpis: montarKpis(dados, cliente.kpis_ativos, mes),
   comparativo: comparativoTabela(mes),
   categorias: categoriasDoMes(mes),
-  subtitulo: `Referência: ${rotuloMes(mes)}${exemplo}`,
+  subtitulo: `Referência: ${rotuloMes(mes)}`,
 }));
 const vistasComparativo = ativo('comparativo_ano_anterior') ? vistas : [];
 const vistasCategorias = ativo('top_categorias') ? vistas : [];
@@ -96,54 +95,84 @@ const janelas = [
   ['Últimos 6', 6],
   ['Últimos 3', 3],
 ] as const;
+// Filter controls: 44px targets on the Aurora hairline.
+const rotuloControle = 'flex flex-col gap-1 text-xs font-medium text-dusk-500';
+const controle =
+  'h-11 rounded-xl border border-linha bg-white/80 px-3 text-sm font-normal text-dusk-900';
 ---
 
-<Base>
-  <h1 class="text-xl font-semibold sm:text-2xl">{cliente.nome}</h1>
-  <div class="mt-1 text-sm text-gray-600">
-    {vistas.map((vista) => (
-      <p data-periodo={vista.mes} hidden={vista.oculto}>
-        {vista.subtitulo}
-      </p>
-    ))}
-    <p>
-      Última atualização:
-      <time datetime={iso}>{atualizacao}</time>
-    </p>
-  </div>
-
-  <form data-filtro class="mt-4 flex flex-wrap items-end gap-3 text-sm print:hidden">
-    <label class="flex flex-col gap-1">
-      Mês
-      <select name="mes" class="rounded border border-gray-300 px-2 py-1">
-        {meses.map((mes) => (
-          <option value={mes} selected={mes === mesRef}>
-            {rotuloMes(mes)}
-          </option>
+<Base exemplo={financeiro.exemplo}>
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-dusk-900 sm:text-3xl">
+        {cliente.nome}
+      </h1>
+      <div class="mt-1 text-sm text-dusk-500">
+        {vistas.map((vista) => (
+          <p data-periodo={vista.mes} hidden={vista.oculto}>
+            {vista.subtitulo}
+          </p>
         ))}
-      </select>
-    </label>
-    {ativo('resultado') && (
-      <label class="flex flex-col gap-1">
-        Meses no gráfico
-        <select name="janela" class="rounded border border-gray-300 px-2 py-1">
-          {janelas.map(([rotulo, valor]) => (
-            <option value={valor}>{rotulo}</option>
+        <p>
+          Última atualização:
+          <time datetime={iso}>{atualizacao}</time>
+        </p>
+      </div>
+    </div>
+
+    <form
+      data-filtro
+      class="flex flex-wrap items-end gap-3 text-sm lg:surface-glass lg:p-3 print:hidden"
+    >
+      <label class={rotuloControle}>
+        Mês
+        <select name="mes" class={controle}>
+          {meses.map((mes) => (
+            <option value={mes} selected={mes === mesRef}>
+              {rotuloMes(mes)}
+            </option>
           ))}
         </select>
       </label>
-    )}
-    <button type="button" data-imprimir class="rounded border border-gray-300 px-3 py-1">
-      Imprimir
-    </button>
-  </form>
+      {ativo('resultado') && (
+        <label class={rotuloControle}>
+          Meses no gráfico
+          <select name="janela" class={controle}>
+            {janelas.map(([rotulo, valor]) => (
+              <option value={valor}>{rotulo}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button
+        type="button"
+        data-imprimir
+        class="inline-flex h-11 items-center gap-2 rounded-xl border border-iris-200 bg-white px-4 font-medium text-iris-700 hover:bg-iris-50"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <path d="M6 14h12v7H6z" />
+        </svg>
+        Imprimir
+      </button>
+    </form>
+  </div>
 
   {vistas.map((vista) => (
     <section
       aria-label="Indicadores"
       data-periodo={vista.mes}
       hidden={vista.oculto}
-      class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+      class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
     >
       {vista.kpis.map((kpi) => (
         <KpiCard
@@ -158,7 +187,7 @@ const janelas = [
     </section>
   ))}
 
-  <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+  <section class="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
     {ativo('resultado') && (
       <GraficoBarras
         id="grafico-resultado"
@@ -185,27 +214,27 @@ const janelas = [
 
   <div class="print:break-before-page">
     {vistasComparativo.map((vista) => (
-      <section class="mt-6" data-periodo={vista.mes} hidden={vista.oculto}>
-        <h2 class="mb-2 text-lg font-semibold">Comparativo</h2>
+      <section class="mt-8" data-periodo={vista.mes} hidden={vista.oculto}>
+        <h2 class="mb-3 text-base font-semibold text-dusk-900">Comparativo</h2>
         <Tabela
           legenda="Comparativo com o mês anterior e o mesmo mês do ano anterior"
           colunas={[
             { chave: 'periodo', rotulo: 'Período' },
             { chave: 'receita', rotulo: 'Receita', formato: 'moeda' },
             { chave: 'despesa', rotulo: 'Despesa', formato: 'moeda' },
-            { chave: 'resultado', rotulo: 'Resultado', formato: 'moeda' },
+            { chave: 'resultado', rotulo: 'Resultado', formato: 'moeda', destacarNegativo: true },
           ]}
           linhas={vista.comparativo}
         />
       </section>
     ))}
 
-    <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <section class="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
       {ativo('contas_pagar_vencidas') && (
         <div>
-          <h2 class="mb-2 text-lg font-semibold">
+          <h2 class="mb-3 text-base font-semibold text-dusk-900">
             Contas a pagar vencidas
-            <span class="text-sm font-normal text-gray-500">· {posicao}</span>
+            <span class="text-sm font-normal text-dusk-500">· {posicao}</span>
           </h2>
           <Tabela
             legenda="Maiores contas a pagar vencidas"
@@ -216,9 +245,9 @@ const janelas = [
       )}
       {ativo('contas_receber_vencidas') && (
         <div>
-          <h2 class="mb-2 text-lg font-semibold">
+          <h2 class="mb-3 text-base font-semibold text-dusk-900">
             Contas a receber vencidas
-            <span class="text-sm font-normal text-gray-500">· {posicao}</span>
+            <span class="text-sm font-normal text-dusk-500">· {posicao}</span>
           </h2>
           <Tabela
             legenda="Maiores contas a receber vencidas"
@@ -230,8 +259,8 @@ const janelas = [
     </section>
 
     {vistasCategorias.map((vista) => (
-      <section class="mt-6" data-periodo={vista.mes} hidden={vista.oculto}>
-        <h2 class="mb-2 text-lg font-semibold">Principais categorias do mês</h2>
+      <section class="mt-8" data-periodo={vista.mes} hidden={vista.oculto}>
+        <h2 class="mb-3 text-base font-semibold text-dusk-900">Principais categorias do mês</h2>
         <Tabela
           legenda={`Principais categorias de ${rotuloMes(vista.mes)}`}
           colunas={[
