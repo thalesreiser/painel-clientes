@@ -40,9 +40,47 @@ export function saldoPrevisto(dados: DadosFinanceiro): number {
   return dias.reduce((soma, dia) => soma + dia.entrada_prevista - dia.saida_prevista, 0);
 }
 
-/** KPI row, in kpis_ativos order; KPIs without a card (charts, tables) are skipped. */
-export function montarKpis(dados: DadosFinanceiro, kpisAtivos: readonly string[]): KpiPainel[] {
-  const { atual, mes_anterior: anterior } = dados.comparativo;
+/** Months offered by the period filter (RF-05), oldest first. */
+export function mesesDisponiveis(dados: DadosFinanceiro): string[] {
+  return dados.resultado_mensal.map((m) => m.mes);
+}
+
+/** "2026-01", -1 -> "2025-12". */
+export function deslocarMes(mes: string, meses: number): string {
+  const [ano = 0, numero = 1] = mes.split('-').map(Number);
+  const total = ano * 12 + numero - 1 + meses;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
+}
+
+/**
+ * Comparison block for any exported month. The reference month keeps the exported block; other
+ * months are looked up in the exported totals and zero-filled when missing, like the export.
+ */
+export function comparativoDoMes(
+  dados: DadosFinanceiro,
+  mes: string,
+): DadosFinanceiro['comparativo'] {
+  if (mes === dados.comparativo.atual.mes) return dados.comparativo;
+  const conhecidos = [...dados.resultado_mensal, ...Object.values(dados.comparativo)];
+  const totais = (m: string) =>
+    conhecidos.find((t) => t.mes === m) ?? { mes: m, receita: 0, despesa: 0, resultado: 0 };
+  return {
+    atual: totais(mes),
+    mes_anterior: totais(deslocarMes(mes, -1)),
+    mesmo_mes_ano_anterior: totais(deslocarMes(mes, -12)),
+  };
+}
+
+/**
+ * KPI row, in kpis_ativos order; KPIs without a card (charts, tables) are skipped. Revenue,
+ * expense and result follow the chosen month; forecast and overdue cards are reference snapshots.
+ */
+export function montarKpis(
+  dados: DadosFinanceiro,
+  kpisAtivos: readonly string[],
+  mes = dados.comparativo.atual.mes,
+): KpiPainel[] {
+  const { atual, mes_anterior: anterior } = comparativoDoMes(dados, mes);
   const { pagar, receber } = dados.vencidos;
   const nDias = dados.fluxo_caixa_diario.filter((dia) => dia.previsao).length;
   const moeda = (

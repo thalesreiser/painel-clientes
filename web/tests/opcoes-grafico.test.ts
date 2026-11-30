@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CINZAS, montarOpcaoGrafico, type ConfigGrafico } from '../src/lib/opcoes-grafico.ts';
+import {
+  CINZAS,
+  montarOpcaoGrafico,
+  recortarConfig,
+  type ConfigGrafico,
+} from '../src/lib/opcoes-grafico.ts';
 
 const config: ConfigGrafico = {
   tipo: 'barras',
@@ -38,5 +43,7 @@ test('formats axis labels and tooltip values in BRL', () => {
   const eixo = opcao.yAxis as { axisLabel: { formatter: (v: number) => string } };
   const dica = opcao.tooltip as { valueFormatter: (v: number) => string };
   assert.equal(eixo.axisLabel.formatter(1500), 'R$ 1.500,00');
+  assert.deepEqual(recortarConfig(config, 1, 2).categorias, ['fev']);
+  assert.deepEqual(recortarConfig(config, 1, 2).series[1], { nome: 'Despesa', valores: [900] });
   assert.equal(dica.valueFormatter(2), 'R$ 2,00');
 });

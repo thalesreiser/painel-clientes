@@ -8,6 +8,8 @@ import Tabela from '../components/Tabela.astro';
 import { carregarCliente } from '../lib/cliente.ts';
 import { carregarFinanceiro } from '../lib/carregar-financeiro.ts';
 import {
+  comparativoDoMes,
+  mesesDisponiveis,
   montarKpis,
   rotuloAtualizacao,
   rotuloDia,
@@ -16,14 +18,15 @@ import {
 } from '../lib/painel-financeiro.ts';
 
 const cliente = carregarCliente();
-const financeiro = cliente.template === 'financeiro' ? carregarFinanceiro() : undefined;
+const financeiro = carregarFinanceiro();
 const ativo = (kpi: string) => cliente.kpis_ativos.includes(kpi);
 
-const dados = financeiro?.dados;
-const kpis = dados ? montarKpis(dados, cliente.kpis_ativos) : [];
-const mesRef = dados?.comparativo.atual.mes;
-const meses = dados?.resultado_mensal.map((m) => rotuloMes(m.mes)) ?? [];
-const fluxo = dados && seriesFluxoCaixa(dados);
+const dados = financeiro.dados;
+// Period filter (RF-05): every month is rendered at build time and the inactive ones are hidden.
+const meses = mesesDisponiveis(dados);
+const atual = dados.comparativo.atual.mes;
+const mesRef = meses.includes(atual) ? atual : (meses.at(-1) ?? atual);
+const fluxo = seriesFluxoCaixa(dados);
 const colunasVencidos = [
   { chave: 'contraparte', rotulo: 'Cliente/Fornecedor' },
   { chave: 'categoria', rotulo: 'Categoria' },
@@ -32,97 +35,143 @@ const colunasVencidos = [
   { chave: 'valor', rotulo: 'Valor', formato: 'moeda' as const },
 ];
 const linhasVencidos = (tipo: 'pagar' | 'receber') =>
-  (dados?.vencidos[tipo].top ?? []).map((t) => ({
+  dados.vencidos[tipo].top.map((t) => ({
     contraparte: t.contraparte ?? '–',
     categoria: t.categoria ?? '–',
     vencimento: rotuloDia(t.vencimento),
     atraso: t.dias_atraso,
     valor: t.valor,
   }));
-const doMes = dados?.top_categorias.find((c) => c.mes === mesRef);
-const categorias = (['receita', 'despesa'] as const).flatMap((tipo) =>
-  (doMes?.[tipo] ?? []).map((c) => ({
-    tipo: tipo === 'receita' ? 'Receita' : 'Despesa',
-    categoria: c.categoria,
-    valor: c.valor,
-  })),
-);
-const periodos = [
-  ['Mês atual', 'atual'],
-  ['Mês anterior', 'mes_anterior'],
-  ['Mesmo mês do ano anterior', 'mesmo_mes_ano_anterior'],
-] as const;
-const comparativo = periodos.map(([rotulo, chave]) => {
-  const { mes, ...totais } = dados?.comparativo[chave] ?? { mes: '' };
-  return { periodo: `${rotulo} (${rotuloMes(mes)})`, ...totais };
-});
+const categoriasDoMes = (mes: string) => {
+  const doMes = dados.top_categorias.find((c) => c.mes === mes);
+  return (['receita', 'despesa'] as const).flatMap((tipo) =>
+    (doMes?.[tipo] ?? []).map((c) => ({
+      tipo: tipo === 'receita' ? 'Receita' : 'Despesa',
+      categoria: c.categoria,
+      valor: c.valor,
+    })),
+  );
+};
+const comparativoTabela = (mes: string) => {
+  const blocos = comparativoDoMes(dados, mes);
+  const periodos = [
+    [mes === atual ? 'Mês atual' : 'Mês selecionado', 'atual'],
+    ['Mês anterior', 'mes_anterior'],
+    ['Mesmo mês do ano anterior', 'mesmo_mes_ano_anterior'],
+  ] as const;
+  return periodos.map(([rotulo, chave]) => {
+    const { mes: mesBloco, ...totais } = blocos[chave];
+    return { periodo: `${rotulo} (${rotuloMes(mesBloco)})`, ...totais };
+  });
+};
+const vistas = meses.map((mes) => ({
+  mes,
+  oculto: mes !== mesRef,
+  kpis: montarKpis(dados, cliente.kpis_ativos, mes),
+  comparativo: comparativoTabela(mes),
+  categorias: categoriasDoMes(mes),
+}));
 const seriesFluxo: { nome: string; valores: (number | null)[] }[] = [];
-if (fluxo && ativo('fluxo_caixa_realizado')) {
+if (ativo('fluxo_caixa_realizado')) {
   seriesFluxo.push({ nome: 'Realizado', valores: fluxo.realizado });
 }
-if (fluxo && ativo('fluxo_caixa_previsto')) {
+if (ativo('fluxo_caixa_previsto')) {
   seriesFluxo.push({ nome: 'Previsto', valores: fluxo.previsto });
 }
-const semPainel = 'Este modelo de painel não faz parte da demonstração.';
-const exemplo = financeiro?.exemplo ? ' · Dados fictícios de exemplo' : '';
-const subtitulo = `Referência: ${rotuloMes(mesRef ?? '')}${exemplo}`;
-const iso = dados?.meta.dt_atualizacao ?? '';
-const atualizacao = iso && rotuloAtualizacao(iso, cliente.fuso);
+const exemplo = financeiro.exemplo ? ' · Dados fictícios de exemplo' : '';
+const iso = dados.meta.dt_atualizacao;
+const atualizacao = rotuloAtualizacao(iso, cliente.fuso);
+const janelas = [
+  ['Todos', 0],
+  ['Últimos 12', 12],
+  ['Últimos 6', 6],
+  ['Últimos 3', 3],
+] as const;
 ---
 
 <Base>
   <h1 class="text-xl font-semibold sm:text-2xl">{cliente.nome}</h1>
-  {!dados && <p class="mt-2 text-sm text-gray-600">{semPainel}</p>}
-  {dados && mesRef && (
-    <>
-      <div class="mt-1 text-sm text-gray-600">
-        <p>{subtitulo}</p>
-        <p>
-          Última atualização:
-          <time datetime={iso}>{atualizacao}</time>
-        </p>
-      </div>
+  <div class="mt-1 text-sm text-gray-600">
+    <p>Referência: <span data-rotulo-mes>{rotuloMes(mesRef)}</span>{exemplo}</p>
+    <p>
+      Última atualização:
+      <time datetime={iso}>{atualizacao}</time>
+    </p>
+  </div>
 
-      <section
-        aria-label="Indicadores"
-        class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
-      >
-        {kpis.map((kpi) => (
-          <KpiCard
-            rotulo={kpi.rotulo}
-            valor={kpi.valor}
-            formato={kpi.formato}
-            anterior={kpi.anterior}
-            melhorQuando={kpi.melhorQuando}
-          />
+  <form data-filtro class="mt-4 flex flex-wrap items-end gap-3 text-sm print:hidden">
+    <label class="flex flex-col gap-1">
+      Mês
+      <select name="mes" class="rounded border border-gray-300 px-2 py-1">
+        {meses.map((mes) => (
+          <option value={mes} selected={mes === mesRef}>
+            {rotuloMes(mes)}
+          </option>
         ))}
-      </section>
+      </select>
+    </label>
+    {ativo('resultado') && (
+      <label class="flex flex-col gap-1">
+        Meses no gráfico
+        <select name="janela" class="rounded border border-gray-300 px-2 py-1">
+          {janelas.map(([rotulo, valor]) => (
+            <option value={valor}>{rotulo}</option>
+          ))}
+        </select>
+      </label>
+    )}
+    <button type="button" data-imprimir class="rounded border border-gray-300 px-3 py-1">
+      Imprimir
+    </button>
+  </form>
 
-      <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {ativo('resultado') && (
-          <GraficoBarras
-            titulo="Resultado mensal"
-            categorias={meses}
-            series={[
-              { nome: 'Receita', valores: dados.resultado_mensal.map((m) => m.receita) },
-              { nome: 'Despesa', valores: dados.resultado_mensal.map((m) => m.despesa) },
-              { nome: 'Resultado', valores: dados.resultado_mensal.map((m) => m.resultado) },
-            ]}
-            formato="moeda"
-          />
-        )}
-        {fluxo && seriesFluxo.length > 0 && (
-          <GraficoLinha
-            titulo="Fluxo de caixa diário: realizado x previsto"
-            categorias={fluxo.categorias}
-            series={seriesFluxo}
-            formato="moeda"
-          />
-        )}
-      </section>
+  {vistas.map((vista) => (
+    <section
+      aria-label="Indicadores"
+      data-periodo={vista.mes}
+      hidden={vista.oculto}
+      class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+    >
+      {vista.kpis.map((kpi) => (
+        <KpiCard
+          rotulo={kpi.rotulo}
+          valor={kpi.valor}
+          formato={kpi.formato}
+          anterior={kpi.anterior}
+          melhorQuando={kpi.melhorQuando}
+        />
+      ))}
+    </section>
+  ))}
 
-      {ativo('comparativo_ano_anterior') && (
-        <section class="mt-6">
+  <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    {ativo('resultado') && (
+      <GraficoBarras
+        id="grafico-resultado"
+        titulo="Resultado mensal"
+        categorias={meses.map(rotuloMes)}
+        series={[
+          { nome: 'Receita', valores: dados.resultado_mensal.map((m) => m.receita) },
+          { nome: 'Despesa', valores: dados.resultado_mensal.map((m) => m.despesa) },
+          { nome: 'Resultado', valores: dados.resultado_mensal.map((m) => m.resultado) },
+        ]}
+        formato="moeda"
+      />
+    )}
+    {seriesFluxo.length > 0 && (
+      <GraficoLinha
+        titulo="Fluxo de caixa diário: realizado x previsto"
+        categorias={fluxo.categorias}
+        series={seriesFluxo}
+        formato="moeda"
+      />
+    )}
+  </section>
+
+  <div class="print:break-before-page">
+    {ativo('comparativo_ano_anterior') &&
+      vistas.map((vista) => (
+        <section class="mt-6" data-periodo={vista.mes} hidden={vista.oculto}>
           <h2 class="mb-2 text-lg font-semibold">Comparativo</h2>
           <Tabela
             legenda="Comparativo com o mês anterior e o mesmo mês do ano anterior"
@@ -132,48 +181,82 @@ const atualizacao = iso && rotuloAtualizacao(iso, cliente.fuso);
               { chave: 'despesa', rotulo: 'Despesa', formato: 'moeda' },
               { chave: 'resultado', rotulo: 'Resultado', formato: 'moeda' },
             ]}
-            linhas={comparativo}
+            linhas={vista.comparativo}
           />
         </section>
+      ))}
+
+    <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {ativo('contas_pagar_vencidas') && (
+        <div>
+          <h2 class="mb-2 text-lg font-semibold">Contas a pagar vencidas</h2>
+          <Tabela
+            legenda="Maiores contas a pagar vencidas"
+            colunas={colunasVencidos}
+            linhas={linhasVencidos('pagar')}
+          />
+        </div>
       )}
+      {ativo('contas_receber_vencidas') && (
+        <div>
+          <h2 class="mb-2 text-lg font-semibold">Contas a receber vencidas</h2>
+          <Tabela
+            legenda="Maiores contas a receber vencidas"
+            colunas={colunasVencidos}
+            linhas={linhasVencidos('receber')}
+          />
+        </div>
+      )}
+    </section>
 
-      <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {ativo('contas_pagar_vencidas') && (
-          <div>
-            <h2 class="mb-2 text-lg font-semibold">Contas a pagar vencidas</h2>
-            <Tabela
-              legenda="Maiores contas a pagar vencidas"
-              colunas={colunasVencidos}
-              linhas={linhasVencidos('pagar')}
-            />
-          </div>
-        )}
-        {ativo('contas_receber_vencidas') && (
-          <div>
-            <h2 class="mb-2 text-lg font-semibold">Contas a receber vencidas</h2>
-            <Tabela
-              legenda="Maiores contas a receber vencidas"
-              colunas={colunasVencidos}
-              linhas={linhasVencidos('receber')}
-            />
-          </div>
-        )}
-      </section>
-
-      {ativo('top_categorias') && (
-        <section class="mt-6">
+    {ativo('top_categorias') &&
+      vistas.map((vista) => (
+        <section class="mt-6" data-periodo={vista.mes} hidden={vista.oculto}>
           <h2 class="mb-2 text-lg font-semibold">Principais categorias do mês</h2>
           <Tabela
-            legenda={`Principais categorias de ${rotuloMes(mesRef)}`}
+            legenda={`Principais categorias de ${rotuloMes(vista.mes)}`}
             colunas={[
               { chave: 'tipo', rotulo: 'Tipo' },
               { chave: 'categoria', rotulo: 'Categoria' },
               { chave: 'valor', rotulo: 'Valor', formato: 'moeda' },
             ]}
-            linhas={categorias}
+            linhas={vista.categorias}
           />
         </section>
-      )}
-    </>
-  )}
+      ))}
+  </div>
 </Base>
+
+<script>
+  import { atualizarGrafico, renderizarTodos } from '../lib/graficos.ts';
+  import { recortarConfig, type ConfigGrafico } from '../lib/opcoes-grafico.ts';
+
+  const filtro = document.querySelector<HTMLFormElement>('[data-filtro]');
+  const grafico = document.querySelector<HTMLElement>('#grafico-resultado');
+  const completo = grafico && (JSON.parse(grafico.dataset.grafico ?? '') as ConfigGrafico);
+
+  function aplicarFiltro(): void {
+    const selecao = filtro?.elements.namedItem('mes');
+    if (!filtro || !(selecao instanceof HTMLSelectElement)) return;
+    const mes = selecao.value;
+    document.querySelectorAll<HTMLElement>('[data-periodo]').forEach((elemento) => {
+      elemento.hidden = elemento.dataset.periodo !== mes;
+    });
+    document.querySelectorAll('[data-rotulo-mes]').forEach((elemento) => {
+      elemento.textContent = selecao.selectedOptions[0]?.text.trim() ?? '';
+    });
+    if (grafico && completo) {
+      // Month options follow the chart categories, so the option index is the chart index.
+      const fim = selecao.selectedIndex + 1;
+      const janela = Number(new FormData(filtro).get('janela') ?? 0);
+      const inicio = janela ? Math.max(0, fim - janela) : 0;
+      atualizarGrafico(grafico, recortarConfig(completo, inicio, fim));
+    }
+  }
+
+  filtro?.addEventListener('change', aplicarFiltro);
+  aplicarFiltro();
+  document.querySelector('[data-imprimir]')?.addEventListener('click', () => {
+    void renderizarTodos().then(() => window.print());
+  });
+</script>
