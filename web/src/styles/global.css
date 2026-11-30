@@ -215,3 +215,20 @@ body {
     break-inside: avoid;
   }
 }
+
+/* Print version of the month (RF-05): A4 pages, colors kept, no section split across pages. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html {
+    print-color-adjust: exact;
+  }
+
+  section,
+  figure {
+    break-inside: avoid;
+  }
+}
