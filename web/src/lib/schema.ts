@@ -4,24 +4,21 @@ import schemaJson from '../../../schemas/cliente.schema.json';
 // Zod mirror of schemas/cliente.schema.json (RF-01). KPI and column lists come from the JSON
 // Schema itself, so it stays the single source of truth; pipeline/config.py does the same.
 
-export const TEMPLATES = ['financeiro', 'entregas'] as const;
+export const TEMPLATES = ['financeiro'] as const;
 export type Template = (typeof TEMPLATES)[number];
 
 const defs = schemaJson.$defs;
 
 export const KPIS: Record<Template, readonly string[]> = {
   financeiro: defs.kpis_financeiro.enum,
-  entregas: defs.kpis_entregas.enum,
 };
 
 export const COLUNAS: Record<Template, readonly string[]> = {
   financeiro: defs.colunas_financeiro.propertyNames.enum,
-  entregas: defs.colunas_entregas.propertyNames.enum,
 };
 
 export const COLUNAS_OBRIGATORIAS: Record<Template, readonly string[]> = {
   financeiro: defs.colunas_financeiro.required,
-  entregas: defs.colunas_entregas.required,
 };
 
 const texto = z.string().min(1);

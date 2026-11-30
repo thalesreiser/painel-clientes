@@ -12,7 +12,7 @@ S = should (right after the pilot).
 | RF-01 | Per-client JSON configuration (source, template, column mapping, active KPIs, branding), validated by a schema; an invalid JSON fails the build | M |
 | RF-02 | Ingestion of CSV and XLSX exported from the ERP or from spreadsheets, using the column mapping in the JSON | M |
 | RF-03 | `financeiro` template: revenue, expenses, result, realised and forecast cash flow, overdue payables and receivables, top categories, comparison with the previous month and year | M |
-| RF-04 | `entregas` template: deliveries per day, on-time rate, incidents, performance by customer and route | M |
+| RF-04 | ~~`entregas` template~~ removed by [ADR 004](adr/004-dashboard-inside-tax-reform-saas.md) | - |
 | RF-05 | Period filter and a print/PDF version of the month | M |
 | RF-06 | Protected access: each client sees only their own dashboard | M |
 | RF-07 | Scheduled daily refresh, with the date of the last refresh shown on the dashboard | M |
@@ -38,5 +38,5 @@ S = should (right after the pilot).
 | ID | Rule | Prio. |
 |---|---|---|
 | RN-01 | Result = revenue - expenses in the period; cash or accrual basis depends on Q-02 | M |
-| RN-02 | On-time delivery = delivery date on or before the promised date | M |
+| RN-02 | ~~On-time delivery~~ removed by [ADR 004](adr/004-dashboard-inside-tax-reform-saas.md) | - |
 | RN-03 | Amounts in BRL; dates converted to UTC-3 only for presentation, as in `dbt-dw-api` | M |

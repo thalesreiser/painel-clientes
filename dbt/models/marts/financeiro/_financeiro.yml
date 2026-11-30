@@ -35,6 +35,11 @@ models:
         description: Payment date; null when open.
       - name: dt_resultado
         description: Date used for the result under var `regime`; null when not yet realised.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_data')
+                field: dt_data
       - name: tp_lancamento
         description: '`RECEITA` or `DESPESA`.'
         data_tests:
@@ -136,10 +141,20 @@ models:
                 field: id_lancamento
       - name: id_categoria
         description: Key to `dim_categoria`.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_categoria')
+                field: id_categoria
       - name: id_conta
         description: Key to `dim_conta`.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_conta')
+                field: id_conta
       - name: tp_lancamento
         description: '`RECEITA` (receivable) or `DESPESA` (payable).'
         data_tests:
@@ -165,7 +180,13 @@ models:
     columns:
       - name: dt_inicio_mes
         description: First day of the month.
-        data_tests: [not_null, unique]
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_data')
+                field: dt_inicio_mes
       - name: vl_receita
         description: Revenue in the month.
         data_tests: [not_null]
