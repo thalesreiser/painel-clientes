@@ -16,7 +16,7 @@ it is a decision) and link it from the affected task.
 | ID | Question | Where it is answered | Status |
 |---|---|---|---|
 | Q-01 | Pricing: setup fee plus a monthly fee per end client, or a package per office? | First prospecting meetings | Open |
-| Q-02 | Does the `financeiro` template use cash or accrual basis (RN-01)? | First pilot office | Open |
+| Q-02 | Does the `financeiro` template use cash or accrual basis (RN-01)? | First pilot office | Closed: setting per client, default cash ([ADR 005](adr/005-conta-azul-connector-cash-basis.md)) |
 | Q-03 | Which systems and exports do the offices use? Aliança, Detalhes, GRR and Ferreira e Ebling are listed in the [Conta Azul partner directory](https://contaazul.com/encontre-contador/contabilidade/rs/porto-alegre/) | Meetings; decides whether INT-01 becomes M | Open |
 | Q-04 | The Conta Azul API [has no sandbox, only production](https://contaazul.com/blog/api-conta-azul-integracoes-para-o-seu-negocio/). How do we test without real data? | Spike INT-01.1: own test account and recorded responses as fictional fixtures | Open |
 | Q-05 | Where does Modal Expresso's delivery data come from (transport system or spreadsheet)? | Meeting with Modal Expresso | Open |
