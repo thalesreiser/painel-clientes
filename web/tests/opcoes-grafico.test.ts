@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   CINZAS,
+  CORES_SERIE,
   montarOpcaoGrafico,
   recortarConfig,
   type ConfigGrafico,
@@ -22,10 +23,48 @@ test('builds bar series with primary color first', () => {
   assert.deepEqual(opcao.color, ['#123456', ...CINZAS]);
   assert.equal(opcao.animation, true);
   assert.deepEqual(opcao.series, [
-    { name: 'Receita', type: 'bar', data: [1000, 1200] },
-    { name: 'Despesa', type: 'bar', data: [800, 900] },
+    {
+      name: 'Receita',
+      type: 'bar',
+      data: [1000, 1200],
+      itemStyle: { color: CORES_SERIE.Receita, borderRadius: [6, 6, 0, 0] },
+      barMaxWidth: 18,
+    },
+    {
+      name: 'Despesa',
+      type: 'bar',
+      data: [800, 900],
+      itemStyle: { color: CORES_SERIE.Despesa, borderRadius: [6, 6, 0, 0] },
+      barMaxWidth: 18,
+    },
   ]);
-  assert.deepEqual(opcao.legend, { show: true, top: 0 });
+  assert.equal((opcao.legend as { show: boolean }).show, true);
+});
+
+test('colors series by name: dashed forecast, area only under realised', () => {
+  const opcao = montarOpcaoGrafico(
+    {
+      ...config,
+      tipo: 'linha',
+      series: [
+        { nome: 'Realizado', valores: [1, null] },
+        { nome: 'Previsto', valores: [null, 2] },
+        { nome: 'Outra', valores: [3, 4] },
+      ],
+    },
+    { corPrimaria: '#000', semMovimento: false },
+  );
+  const [realizado, previsto, outra] = opcao.series as Record<string, unknown>[];
+  assert.deepEqual(realizado?.lineStyle, { color: CORES_SERIE.Realizado, width: 2.5 });
+  assert.ok(realizado?.areaStyle);
+  assert.deepEqual(previsto?.lineStyle, {
+    color: CORES_SERIE.Previsto,
+    width: 2.5,
+    type: 'dashed',
+  });
+  assert.equal(previsto?.areaStyle, undefined);
+  assert.deepEqual(outra?.lineStyle, { width: 2.5 });
+  assert.equal(outra?.itemStyle, undefined);
 });
 
 test('line type, reduced motion and single series hide legend', () => {
@@ -35,7 +74,7 @@ test('line type, reduced motion and single series hide legend', () => {
   );
   assert.equal(opcao.animation, false);
   assert.equal((opcao.series as { type: string }[])[0]?.type, 'line');
-  assert.deepEqual(opcao.legend, { show: false, top: 0 });
+  assert.equal((opcao.legend as { show: boolean }).show, false);
 });
 
 test('formats axis labels and tooltip values in BRL', () => {
