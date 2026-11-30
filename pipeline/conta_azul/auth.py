@@ -187,7 +187,6 @@ class TokenProvider:
         logger.info("Conta Azul token refreshed for office %s", self.office_id)
         return new
 
-
     def _save_with_retry(self, tokens: TokenSet) -> None:
         attempts = max(1, self._config.save_attempts)
         for attempt in range(1, attempts + 1):
