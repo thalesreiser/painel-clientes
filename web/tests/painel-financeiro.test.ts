@@ -30,7 +30,8 @@ test('formats months and days in pt-BR', () => {
 
 test('renders only active KPIs, in kpis_ativos order', () => {
   const kpis = montarKpis(dados, ['despesa', 'top_categorias', 'receita']);
-  assert.deepEqual(kpis.map((k) => k.chave), ['despesa', 'receita']);
+  const chaves = kpis.map((k) => k.chave);
+  assert.deepEqual(chaves, ['despesa', 'receita']);
   assert.equal(kpis[1]?.valor, 214900.5);
   assert.equal(kpis[1]?.anterior, 196400);
 });
