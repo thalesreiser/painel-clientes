@@ -20,7 +20,7 @@ def _gravar(tmp_path: Path, dados: dict) -> Path:
 
 
 def test_demos_exist() -> None:
-    assert {p.name for p in DEMOS} == {"demo-bpo.json", "demo-transportadora.json"}
+    assert {p.name for p in DEMOS} == {"demo-bpo.json"}
 
 
 @pytest.mark.parametrize("path", DEMOS, ids=lambda p: p.stem)
@@ -28,8 +28,10 @@ def test_demo_is_valid(path: Path) -> None:
     assert load_cliente(path).id == path.stem
 
 
-def test_fuso_defaults_to_sao_paulo() -> None:
-    assert load_cliente(CLIENTES / "demo-transportadora.json").fuso == "America/Sao_Paulo"
+def test_fuso_defaults_to_sao_paulo(tmp_path: Path) -> None:
+    dados = _demo_bpo()
+    dados.pop("fuso", None)
+    assert load_cliente(_gravar(tmp_path, dados)).fuso == "America/Sao_Paulo"
 
 
 def test_models_match_schema_fields() -> None:

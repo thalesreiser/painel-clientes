@@ -2,8 +2,8 @@
 
 Usage: ``python -m pipeline.gerador_demo --saida dados/``
 
-Writes ``<saida>/demo-bpo/lancamentos.csv`` and ``<saida>/demo-transportadora/entregas.xlsx``
-using the CLIENT column names from ``mapeamento_colunas`` in ``clientes/demo-*.json``.
+Writes ``<saida>/demo-bpo/lancamentos.csv`` using the CLIENT column names from
+``mapeamento_colunas`` in ``clientes/demo-bpo.json``.
 All names are fictional and carry a "Demo" marker; no CNPJs are generated.
 """
 
@@ -14,7 +14,7 @@ import csv
 import io
 import json
 import random
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 from faker import Faker
@@ -41,15 +41,6 @@ CATEGORIAS_DESPESA = {
     "Tarifas bancárias": (30, 250),
 }
 CONTAS = ["Banco Demo 001 - CC", "Banco Exemplo 999 - CC"]
-
-ROTAS = [
-    "Petrópolis - Rio de Janeiro",
-    "Teresópolis - Niterói",
-    "Nova Friburgo - Duque de Caxias",
-    "Petrópolis - Juiz de Fora",
-    "Três Rios - Volta Redonda",
-]
-OCORRENCIAS = ["Destinatário ausente", "Endereço não localizado", "Avaria", "Atraso na coleta"]
 
 
 def mapeamento(cliente_id: str, clientes_dir: Path = CLIENTES_DIR) -> dict[str, str]:
@@ -132,54 +123,6 @@ def gerar_lancamentos(seed: int = SEED) -> list[dict[str, str]]:
     return linhas
 
 
-def gerar_entregas(seed: int = SEED) -> list[dict[str, object]]:
-    """~3 months of deliveries (Aug..Nov/2026), keyed by dbt column names."""
-    rng = random.Random(seed)
-    fake = Faker("pt_BR")
-    fake.seed_instance(seed + 1)
-    destinatarios = _nomes(fake, "Mercado {} Demo", 15)
-
-    linhas: list[dict[str, object]] = []
-    dia, numero = date(2026, 8, 24), 100000
-    while dia <= DATA_REFERENCIA:
-        if dia.weekday() < 6:  # Mon..Sat
-            for _ in range(rng.randint(25, 45)):
-                numero += 1
-                coleta = datetime.combine(dia, time(rng.randint(6, 16), rng.choice([0, 15, 30])))
-                prazo = rng.choice([1, 1, 2, 3])
-                prevista = dia + timedelta(days=prazo)
-                sorteio = rng.random()
-                ocorrencia = ""
-                if sorteio < 0.03:
-                    status, entrega = "Devolvida", None
-                    ocorrencia = rng.choice(OCORRENCIAS[:2])
-                else:
-                    atraso = rng.randint(1, 3) if sorteio < 0.14 else -rng.randint(0, prazo - 1)
-                    dt = prevista + timedelta(days=atraso)
-                    if dt > DATA_REFERENCIA:
-                        status, entrega = "Em trânsito", None
-                    else:
-                        status = "Entregue"
-                        entrega = datetime.combine(dt, time(rng.randint(8, 19), rng.randint(0, 59)))
-                    if atraso > 0:
-                        ocorrencia = rng.choice(OCORRENCIAS)
-                linhas.append(
-                    {
-                        "id_entrega": str(numero),
-                        "dt_coleta": coleta,
-                        "dt_prevista": prevista,
-                        "dt_entrega": entrega,
-                        "nm_cliente": rng.choice(destinatarios),
-                        "nm_rota": rng.choice(ROTAS),
-                        "tp_status": status,
-                        "tp_ocorrencia": ocorrencia,
-                        "nr_volumes": rng.randint(1, 30),
-                    }
-                )
-        dia += timedelta(days=1)
-    return linhas
-
-
 def csv_lancamentos(seed: int = SEED, clientes_dir: Path = CLIENTES_DIR) -> bytes:
     cols = mapeamento("demo-bpo", clientes_dir)
     buf = io.StringIO()
@@ -188,23 +131,6 @@ def csv_lancamentos(seed: int = SEED, clientes_dir: Path = CLIENTES_DIR) -> byte
     for linha in gerar_lancamentos(seed):
         writer.writerow(linha[k] for k in cols)
     return buf.getvalue().encode("utf-8")
-
-
-def escrever_entregas(destino: Path, seed: int = SEED, clientes_dir: Path = CLIENTES_DIR) -> None:
-    from openpyxl import Workbook
-
-    config = json.loads((clientes_dir / "demo-transportadora.json").read_text(encoding="utf-8"))
-    cols = config["fonte"]["mapeamento_colunas"]
-    wb = Workbook()
-    ws = wb.active
-    ws.title = config["fonte"]["aba"]
-    ws.append(list(cols.values()))
-    for linha in gerar_entregas(seed):
-        ws.append([linha[k] for k in cols])
-    fixo = datetime(2026, 11, 1)
-    wb.properties.created = fixo
-    wb.properties.modified = fixo
-    wb.save(destino)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -216,9 +142,6 @@ def main(argv: list[str] | None = None) -> None:
     bpo = args.saida / "demo-bpo"
     bpo.mkdir(parents=True, exist_ok=True)
     (bpo / "lancamentos.csv").write_bytes(csv_lancamentos(args.seed))
-    transp = args.saida / "demo-transportadora"
-    transp.mkdir(parents=True, exist_ok=True)
-    escrever_entregas(transp / "entregas.xlsx", args.seed)
     print(f"Dados demo gravados em {args.saida}")
 
 

@@ -74,8 +74,17 @@ jobs:
             uv run python -m pipeline.ingest --cliente "$json" --dados .
             uv run dbt build --project-dir dbt --profiles-dir dbt \
               --select tag:financeiro tag:comum --vars '{dt_referencia: 2026-11-20}'
+            uv run python -m pipeline.exportar --db "$PAINEL_DUCKDB" \
+              --saida "web/src/data/$id/" --dt-referencia 2026-11-20 --regime caixa
             echo "::endgroup::"
           done
+      # Consumed by the web job (WEB-02.1) with actions/download-artifact.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dados-web
+          path: web/src/data/
+          if-no-files-found: error
+          retention-days: 7
 
   demos:
     name: demos

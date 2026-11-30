@@ -1,6 +1,6 @@
 # Development plan
 
-The pilot needs every M task: 90 hours, about 4.5 weeks at 20 h per week (Q-06). S tasks add 23 hours
+The pilot needs every M task: 80 hours, about 4 weeks at 20 h per week (Q-06). S tasks add 23 hours
 right after. INT-01 becomes M (+14 h before the pilot) if the pilot office can only send data through
 the Conta Azul API (Q-03). Task board (Trello, pt-BR): https://trello.com/b/GOH5bRnu.
 
@@ -21,7 +21,7 @@ the Conta Azul API (Q-03). Task board (Trello, pt-BR): https://trello.com/b/GOH5
 | Milestone | Main tasks |
 |---|---|
 | Public `financeiro` demo (2026-12-18) | EST-01.1-01.2, DAD-01.1-01.3, DAD-02.1-02.2, DAD-02.4, WEB-01.1-01.2, WEB-02.1 |
-| Deliveries, login and CI (2026-12-30) | DAD-02.3, WEB-02.2-02.3, WEB-01.3, WEB-03.1, EST-01.3, EST-02, EST-03.1, INT-01.1 (Conta Azul spike) |
+| Login and CI (2026-12-30) | WEB-02.3, WEB-01.3, WEB-03.1, EST-01.3, EST-02, EST-03.1, INT-01.1 (Conta Azul spike) |
 | Pilot live (2027-01-08) | EST-03.2, EST-03.3, DAD-02.5, NEG-01.2-01.4 |
 | S scope (2027-01-22) | INT-01.2-01.3, INT-02, WEB-02.4, NEG-01.5 |
 
@@ -65,24 +65,23 @@ in December. If nothing is booked by 2026-12-18, the pilot moves to 2027-01-15.
 | DAD-01.3 | Fictional data generator | RNF-01 | M | 4 h | DAD-01.1 |
 | DAD-02.1 | dbt project and conventions | RNF-05 | M | 2 h | EST-01.2 |
 | DAD-02.2 | `financeiro` template: staging, intermediate and marts | RF-03, RN-01 | M | 7 h | DAD-02.1, DAD-01.2 |
-| DAD-02.3 | `entregas` template: staging, intermediate and marts | RF-04, RN-02 | M | 5 h | DAD-02.1, DAD-01.2 |
-| DAD-02.4 | Quality tests and mart export | RNF-04, RNF-08 | M | 3 h | DAD-02.2, DAD-02.3 |
+| DAD-02.4 | Quality tests and mart export | RNF-04, RNF-08 | M | 3 h | DAD-02.2 |
 | DAD-02.5 | Validation with the first office (validation) | RN-01 | M | 4 h | DAD-02.2, NEG-01.2, Q-02 |
 
 - **DAD-01.1:** one JSON Schema, validated in the pipeline (Pydantic) and the site (Zod), like the
   landing template's `schema.ts` · source, template, column mapping, active KPIs and branding.
 - **DAD-01.2:** load into DuckDB · types, dates and BRL amounts · a rejected row goes to a report, it
   never disappears.
-- **DAD-01.3:** one BPO office with three clients and one carrier with three months of deliveries ·
+- **DAD-01.3:** one BPO office with three clients ·
   Faker pt_BR with a fixed seed.
 - **DAD-02.1:** `docs/naming-conventions.md` and `dim_data` with national holidays, reused from
   `dbt-dw-api`.
 - **DAD-02.2:** `fct_lancamento`, `fct_fluxo_caixa_diario`, `dim_categoria`, `dim_conta` · overdue
   payables and receivables.
-- **DAD-02.3:** `fct_entrega`, `dim_cliente`, `dim_rota` · on-time rate per RN-02.
 - **DAD-02.4:** `not_null`, `unique`, `relationships` and `accepted_values` tests · marts exported as
   pre-aggregated JSON for the site (RNF-08).
 - **DAD-02.5:** the office's real cases become tests · review session · fixes.
+- **DAD-02.3** (`entregas` template) was removed by [ADR 004](adr/004-dashboard-inside-tax-reform-saas.md).
 
 ## Dashboard (WEB)
 
@@ -92,7 +91,6 @@ in December. If nothing is booked by 2026-12-18, the pilot moves to 2027-01-15.
 | WEB-01.2 | Chart and KPI components | RNF-06 | M | 4 h | WEB-01.1 |
 | WEB-01.3 | Visual direction (decision, Thales) | RF-08 | M | 2 h | WEB-01.2 |
 | WEB-02.1 | `financeiro` dashboard | RF-03, RF-05 | M | 6 h | WEB-01.2, DAD-02.4 |
-| WEB-02.2 | `entregas` dashboard | RF-04, RF-05 | M | 5 h | WEB-01.2, DAD-02.4 |
 | WEB-02.3 | Period filter and print version | RF-05 | M | 3 h | WEB-02.1 |
 | WEB-02.4 | Office white label | RF-08 | S | 3 h | WEB-02.1 |
 | WEB-03.1 | Per-client login with Cloudflare Access | RF-06 | M | 3 h | EST-03.1 |
@@ -101,6 +99,7 @@ in December. If nothing is booked by 2026-12-18, the pilot moves to 2027-01-15.
   invalid JSON fails the build · theme per client.
 - **WEB-01.2:** KPI card with change, line, bars and table · readable on a phone.
 - **WEB-02.4:** office logo and colours in the JSON · "prepared by" footer.
+- **WEB-02.2** (`entregas` dashboard) was removed by [ADR 004](adr/004-dashboard-inside-tax-reform-saas.md).
 - **WEB-03.1:** one Access policy per Pages project · authorised e-mails in the private JSON.
 
 ## Integrations (INT)
@@ -116,7 +115,7 @@ in December. If nothing is booked by 2026-12-18, the pilot moves to 2027-01-15.
 
 | ID | Task | Req. | Prio. | Est. | Depends on |
 |---|---|---|---|---|---|
-| NEG-01.1 | Published demos (`financeiro` and `entregas`) | - | M | 2 h | WEB-02.1, WEB-02.2 |
+| NEG-01.1 | Published `financeiro` demo | - | M | 2 h | WEB-02.1 |
 | NEG-01.2 | First pilot with a prospecting office | - | M | 4 h | NEG-01.1 |
 | NEG-01.3 | Proposal and pricing (manual, Thales) | - | M | 2 h | Q-01, Q-07 |
 | NEG-01.4 | Data processing agreement for the client | RNF-02 | M | 2 h | - |
@@ -127,8 +126,8 @@ in December. If nothing is booked by 2026-12-18, the pilot moves to 2027-01-15.
 | Track | Tasks | Total | Needed for the pilot (M) |
 |---|---|---|---|
 | Structural | 8 | 21 h | 21 h |
-| Data | 8 | 32 h | 32 h |
-| Dashboard | 8 | 30 h | 27 h |
+| Data | 7 | 27 h | 27 h |
+| Dashboard | 7 | 25 h | 22 h |
 | Integrations | 4 | 18 h | 0 h |
 | Business | 5 | 12 h | 10 h |
-| **Total** | **33** | **113 h** | **90 h** |
+| **Total** | **31** | **103 h** | **80 h** |
