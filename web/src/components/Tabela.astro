@@ -1,43 +1,84 @@
 ---
 import { formatarValor, type FormatoValor } from '../lib/formato.ts';
 
-interface Coluna {
+export interface ColunaTabela {
   chave: string;
   rotulo: string;
   /** Numeric columns are formatted and right-aligned. */
   formato?: FormatoValor;
   /** Negative amounts in ruby (colour only; the value is unchanged). */
   destacarNegativo?: boolean;
+  /** Text before and after the value on the mobile card, e.g. ['venc. ', ''] or ['', ' dias']. */
+  noCartao?: [string, string];
 }
 
 interface Props {
   legenda: string;
-  colunas: Coluna[];
+  colunas: ColunaTabela[];
   linhas: Record<string, string | number>[];
+  /**
+   * Below `sm`, shows each row as a card: first column as title, last column as the value and the
+   * middle columns on one line. The table is still used on larger screens and in print.
+   */
+  cartaoNoMobile?: boolean;
 }
 
-const { legenda, colunas, linhas } = Astro.props;
+const { legenda, colunas, linhas, cartaoNoMobile = false } = Astro.props;
 const SEM_DADO = '–';
-const celula = (coluna: Coluna, valor: string | number | undefined) =>
+const celula = (coluna: ColunaTabela, valor: string | number | undefined) =>
   typeof valor === 'number' ? formatarValor(valor, coluna.formato) : (valor ?? '');
-const corValor = (coluna: Coluna, valor: string | number | undefined) => {
+const corValor = (coluna: ColunaTabela, valor: string | number | undefined) => {
   if (valor === SEM_DADO) return 'text-dusk-400';
   if (coluna.destacarNegativo && typeof valor === 'number' && valor < 0) return 'text-ruby-700';
   return coluna.formato ? 'text-dusk-900' : '';
 };
+const titulo = colunas[0];
+const valor = colunas.at(-1);
+const detalhes = colunas.slice(1, -1);
+const textoCartao = (coluna: ColunaTabela, linha: Record<string, string | number>) => {
+  const [antes, depois] = coluna.noCartao ?? ['', ''];
+  return `${antes}${celula(coluna, linha[coluna.chave])}${depois}`;
+};
 ---
 
-<div class="surface-glass relative overflow-hidden">
-  <div class="overflow-x-auto" role="region" aria-label={legenda} tabindex="0">
+{cartaoNoMobile && titulo && valor && (
+  <ul class="surface-glass px-4 sm:hidden print:hidden" aria-label={legenda}>
+    {linhas.map((linha, i) => (
+      <li class:list={['py-3', i > 0 && 'border-t border-linha']}>
+        <div class="flex items-baseline justify-between gap-3">
+          <p class="min-w-0 truncate font-medium text-dusk-900">{linha[titulo.chave]}</p>
+          <p class="shrink-0 font-semibold text-dusk-900 tabular-nums">
+            {celula(valor, linha[valor.chave])}
+          </p>
+        </div>
+        <p class="mt-0.5 text-xs text-dusk-500">
+          {detalhes.map((coluna) => textoCartao(coluna, linha)).join(' · ')}
+        </p>
+      </li>
+    ))}
+  </ul>
+)}
+<div
+  class:list={[
+    'surface-glass relative overflow-hidden',
+    cartaoNoMobile && 'hidden sm:block print:block',
+  ]}
+>
+  <div
+    class="overflow-x-auto focus-visible:outline-offset-[-2px]"
+    role="region"
+    aria-label={legenda}
+    tabindex="0"
+  >
     <table class="w-full min-w-max text-left text-sm">
       <caption class="sr-only">{legenda}</caption>
-      <thead class="bg-iris-50/60 text-xs tracking-wide text-dusk-500 uppercase">
+      <thead class="bg-iris-50/60 text-xs text-dusk-500 normal-case sm:tracking-wide sm:uppercase">
         <tr>
           {colunas.map((coluna, i) => (
             <th
               scope="col"
               class:list={[
-                'px-4 py-3 font-semibold',
+                'px-3 py-2.5 font-semibold sm:px-4 sm:py-3',
                 coluna.formato && 'text-right',
                 i === 0 && 'sticky left-0 bg-iris-50 sm:static sm:bg-transparent',
               ]}
@@ -53,11 +94,13 @@ const corValor = (coluna: Coluna, valor: string | number | undefined) => {
             {colunas.map((coluna, i) => (
               <td
                 class:list={[
-                  'px-4 py-3',
+                  'px-3 py-2.5 sm:px-4 sm:py-3',
                   coluna.formato && 'text-right tabular-nums',
                   corValor(coluna, linha[coluna.chave]),
-                  i === 0 && 'sticky left-0 bg-white sm:static sm:bg-transparent',
+                  i === 0 &&
+                    'sticky left-0 max-w-[9rem] truncate bg-white/95 shadow-[1px_0_0_var(--aurora-line)] sm:static sm:max-w-none sm:bg-transparent sm:shadow-none',
                 ]}
+                title={i === 0 ? String(linha[coluna.chave] ?? '') : undefined}
               >
                 {linha[coluna.chave] === SEM_DADO ? (
                   <>
