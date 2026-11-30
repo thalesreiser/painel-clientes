@@ -3,8 +3,10 @@ import { test } from 'node:test';
 import {
   CINZAS,
   CORES_SERIE,
+  indiceReferencia,
   montarOpcaoGrafico,
   recortarConfig,
+  recortarFluxo,
   type ConfigGrafico,
 } from '../src/lib/opcoes-grafico.ts';
 
@@ -77,12 +79,39 @@ test('line type, reduced motion and single series hide legend', () => {
   assert.equal((opcao.legend as { show: boolean }).show, false);
 });
 
-test('formats axis labels and tooltip values in BRL', () => {
+test('formats axis labels in BRL and slices configs', () => {
   const opcao = montarOpcaoGrafico(config, { corPrimaria: '#000', semMovimento: false });
   const eixo = opcao.yAxis as { axisLabel: { formatter: (v: number) => string } };
-  const dica = opcao.tooltip as { valueFormatter: (v: number) => string };
   assert.equal(eixo.axisLabel.formatter(1500), 'R$ 1.500,00');
   assert.deepEqual(recortarConfig(config, 1, 2).categorias, ['fev']);
   assert.deepEqual(recortarConfig(config, 1, 2).series[1], { nome: 'Despesa', valores: [900] });
+});
+
+const fluxo: ConfigGrafico = {
+  tipo: 'linha',
+  categorias: ['01', '02', '03', '04', '05'],
+  series: [
+    { nome: 'Realizado', valores: [1, 2, 3, null, null] },
+    { nome: 'Previsto', valores: [null, null, null, 4, 5] },
+  ],
+  formato: 'moeda',
+};
+
+test('finds the reference day from realised or, without it, forecast data', () => {
+  assert.equal(indiceReferencia(fluxo), 2);
+  assert.equal(indiceReferencia({ ...fluxo, series: fluxo.series.slice(1) }), 2);
+  assert.equal(indiceReferencia({ ...fluxo, series: [] }), -1);
+});
+
+test('cash-flow window keeps the last N realised days and every forecast day', () => {
+  assert.deepEqual(recortarFluxo(fluxo, 2).categorias, ['02', '03', '04', '05']);
+  assert.deepEqual(recortarFluxo(fluxo, 2).series[0]?.valores, [2, 3, null, null]);
+  assert.deepEqual(recortarFluxo(fluxo, 10).categorias, fluxo.categorias);
+  assert.deepEqual(recortarFluxo(fluxo, 0), fluxo);
+});
+
+test('formats tooltip values in BRL', () => {
+  const opcao = montarOpcaoGrafico(config, { corPrimaria: '#000', semMovimento: false });
+  const dica = opcao.tooltip as { valueFormatter: (v: number) => string };
   assert.equal(dica.valueFormatter(2), 'R$ 2,00');
 });
