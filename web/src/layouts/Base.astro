@@ -1,0 +1,50 @@
+---
+import '@fontsource-variable/outfit';
+import '../styles/global.css';
+import { carregarCliente } from '../lib/cliente.ts';
+
+interface Props {
+  titulo?: string;
+  /** Shows the "Dados fictícios de exemplo" pill in the header (demo data). */
+  exemplo?: boolean;
+}
+
+const cliente = carregarCliente();
+const { titulo = cliente.marca.nome, exemplo = false } = Astro.props;
+---
+
+<html lang="pt-BR" style={`--cor-primaria:${cliente.marca.cor_primaria}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{titulo}</title>
+  </head>
+  <body class="flex min-h-screen flex-col font-sans text-dusk-700">
+    {/* The client's colour appears only on its name (decision A); Aurora everywhere else. */}
+    <header class="surface-glass sticky top-0 z-10 rounded-none border-x-0 border-t-0 print:static">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div>
+          <p class="text-lg font-semibold text-primaria">{cliente.marca.nome}</p>
+          {cliente.marca.preparado_por && (
+            <p class="text-xs text-dusk-500">Preparado por {cliente.marca.preparado_por}</p>
+          )}
+        </div>
+        {exemplo && (
+          <p class="rounded-full bg-dusk-100 px-3 py-1 text-xs font-medium text-dusk-600">
+            Dados fictícios de exemplo
+          </p>
+        )}
+      </div>
+    </header>
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+      <slot />
+    </main>
+    <footer class="border-t border-linha text-sm text-dusk-500">
+      {/* Placeholder: footer content is defined in WEB-01.3. */}
+      <p class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+        {cliente.marca.preparado_por ?? cliente.marca.nome}
+      </p>
+    </footer>
+  </body>
+</html>

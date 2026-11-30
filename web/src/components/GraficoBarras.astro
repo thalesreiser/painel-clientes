@@ -1,0 +1,7 @@
+---
+import Grafico, { type Props as PropsGrafico } from './Grafico.astro';
+
+export type Props = Omit<PropsGrafico, 'tipo'>;
+---
+
+<Grafico tipo="barras" {...Astro.props} />

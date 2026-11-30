@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "dt_referencia": "2026-10-31",
+    "dt_atualizacao": "2026-11-01T09:00:00+00:00",
+    "regime": "caixa",
+    "moeda": "BRL"
+  },
+  "resultado_mensal": [
+    { "mes": "2026-07", "receita": 190300, "despesa": 146900, "resultado": 43400 },
+    { "mes": "2026-08", "receita": 201800, "despesa": 155300, "resultado": 46500 },
+    { "mes": "2026-09", "receita": 196400, "despesa": 160100, "resultado": 36300 },
+    { "mes": "2026-10", "receita": 214900.5, "despesa": 158700.25, "resultado": 56200.25 }
+  ],
+  "comparativo": {
+    "atual": { "mes": "2026-10", "receita": 214900.5, "despesa": 158700.25, "resultado": 56200.25 },
+    "mes_anterior": {
+      "mes": "2026-09",
+      "receita": 196400,
+      "despesa": 160100,
+      "resultado": 36300
+    },
+    "mesmo_mes_ano_anterior": {
+      "mes": "2025-10",
+      "receita": 188700,
+      "despesa": 149500,
+      "resultado": 39200
+    }
+  },
+  "fluxo_caixa_diario": [
+    {
+      "data": "2026-10-30",
+      "previsao": false,
+      "entrada_realizada": 11400,
+      "saida_realizada": 5200,
+      "entrada_prevista": 0,
+      "saida_prevista": 0
+    },
+    {
+      "data": "2026-10-31",
+      "previsao": false,
+      "entrada_realizada": 7300,
+      "saida_realizada": 9900,
+      "entrada_prevista": 0,
+      "saida_prevista": 0
+    },
+    {
+      "data": "2026-11-01",
+      "previsao": true,
+      "entrada_realizada": 0,
+      "saida_realizada": 0,
+      "entrada_prevista": 8000,
+      "saida_prevista": 6500
+    },
+    {
+      "data": "2026-11-02",
+      "previsao": true,
+      "entrada_realizada": 0,
+      "saida_realizada": 0,
+      "entrada_prevista": 5400,
+      "saida_prevista": 10200
+    }
+  ],
+  "vencidos": {
+    "receber": {
+      "quantidade": 1,
+      "total": 8800,
+      "top": [
+        {
+          "id": "EX-001",
+          "contraparte": "Cliente Modelo ME",
+          "categoria": "Honorários",
+          "vencimento": "2026-10-15",
+          "dias_atraso": 16,
+          "valor": 8800
+        }
+      ]
+    },
+    "pagar": {
+      "quantidade": 2,
+      "total": 6150,
+      "top": [
+        {
+          "id": "EX-002",
+          "contraparte": "Papelaria Exemplo Ltda",
+          "categoria": "Material de escritório",
+          "vencimento": "2026-10-20",
+          "dias_atraso": 11,
+          "valor": 4200
+        },
+        {
+          "id": "EX-003",
+          "contraparte": "Fornecedor Fictício S.A.",
+          "categoria": "Serviços de terceiros",
+          "vencimento": "2026-10-27",
+          "dias_atraso": 4,
+          "valor": 1950
+        }
+      ]
+    }
+  },
+  "top_categorias": [
+    {
+      "mes": "2026-10",
+      "receita": [
+        { "categoria": "Honorários", "valor": 168400.5 },
+        { "categoria": "Consultoria", "valor": 46500 }
+      ],
+      "despesa": [
+        { "categoria": "Folha de pagamento", "valor": 98200 },
+        { "categoria": "Aluguel", "valor": 24000 }
+      ]
+    }
+  ]
+}
