@@ -7,24 +7,30 @@
 {%- else %}
     {%- set colunas = [] %}
 {%- endif %}
-{%- macro opcional(coluna, tipo) -%}
-    {%- if coluna in colunas -%} cast({{ coluna }} as {{ tipo }})
-    {%- else -%} cast(null as {{ tipo }}) {%- endif -%}
-{%- endmacro %}
+{%- set tipos = {'id_lancamento': 'varchar', 'dt_competencia': 'date', 'dt_pagamento': 'date',
+    'nm_conta': 'varchar', 'nm_contraparte': 'varchar'} %}
+{%- set opc = {} %}
+{%- for coluna, tipo in tipos.items() %}
+    {%- if coluna in colunas %}
+        {%- do opc.update({coluna: 'cast(' ~ coluna ~ ' as ' ~ tipo ~ ')'}) %}
+    {%- else %}
+        {%- do opc.update({coluna: 'cast(null as ' ~ tipo ~ ')'}) %}
+    {%- endif %}
+{%- endfor %}
 
 with origem as (
 
     select
-        nullif(trim({{ opcional('id_lancamento', 'varchar') }}), '')   as id_origem,
-        {{ opcional('dt_competencia', 'date') }}                       as dt_competencia,
+        nullif(trim({{ opc['id_lancamento'] }}), '')   as id_origem,
+        {{ opc['dt_competencia'] }}                       as dt_competencia,
         cast(dt_vencimento as date)                                    as dt_vencimento,
-        {{ opcional('dt_pagamento', 'date') }}                         as dt_pagamento,
+        {{ opc['dt_pagamento'] }}                         as dt_pagamento,
         cast(abs(vl_lancamento) as decimal(18, 2))                     as vl_lancamento,
         upper(trim(tp_lancamento))                                     as tp_lancamento,
         trim(nm_categoria)                                             as nm_categoria,
-        coalesce(nullif(trim({{ opcional('nm_conta', 'varchar') }}), ''), 'Não informada')
+        coalesce(nullif(trim({{ opc['nm_conta'] }}), ''), 'Não informada')
                                                                        as nm_conta,
-        nullif(trim({{ opcional('nm_contraparte', 'varchar') }}), '')  as nm_contraparte
+        nullif(trim({{ opc['nm_contraparte'] }}), '')  as nm_contraparte
     from {{ relacao }}
 
 )
