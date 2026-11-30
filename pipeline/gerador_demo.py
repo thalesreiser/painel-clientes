@@ -2,7 +2,8 @@
 
 Usage: ``python -m pipeline.gerador_demo --saida dados/``
 
-Writes ``<saida>/demo-bpo/lancamentos.csv`` using the CLIENT column names from ``mapeamento_colunas`` in ``clientes/demo-*.json``.
+Writes ``<saida>/demo-bpo/lancamentos.csv`` using the CLIENT column names from
+``mapeamento_colunas`` in ``clientes/demo-bpo.json``.
 All names are fictional and carry a "Demo" marker; no CNPJs are generated.
 """
 
