@@ -21,17 +21,16 @@ const { tipo, titulo, categorias, series, formato = 'numero', descricao, id, not
 const config: ConfigGrafico = { tipo, categorias, series, formato };
 const celula = (valor: number | null | undefined) =>
   valor === null || valor === undefined ? '–' : formatarValor(valor, formato);
+// The note goes under the title on phones and after a "·" on wider screens.
+const classeNota =
+  "mt-0.5 block text-xs font-normal text-dusk-500 sm:mt-0 sm:inline sm:before:content-['·_']";
 const rotulo = descricao ?? `Gráfico de ${tipo === 'linha' ? 'linha' : 'barras'}: ${titulo}`;
 ---
 
 <figure class="surface-glass motion-enter p-4 sm:p-5">
   <figcaption class="mb-3 text-base font-semibold text-dusk-900">
     {titulo}
-    {nota && (
-      <span class="mt-0.5 block text-xs font-normal text-dusk-500 sm:mt-0 sm:inline">
-        <span class="hidden sm:inline">· </span>{nota}
-      </span>
-    )}
+    {nota && <span class={classeNota}>{nota}</span>}
   </figcaption>
   <div
     id={id}

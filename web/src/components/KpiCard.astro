@@ -49,23 +49,18 @@ const tom = destaque
 const completo = formatarValor(valor, formato);
 // Two cards per row on phones (decision D1): long amounts switch to "R$ 1,2 mi" below `sm`.
 const compacto = !destaque && completo.length > 11 ? formatarCompacto(valor, formato) : null;
+const classeCard = ['motion-enter p-4 sm:p-5', tom.card, destaque && 'col-span-2 sm:col-span-1'];
 const pill = 'mt-2 inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium tabular-nums';
 ---
 
-<div class:list={['motion-enter p-4 sm:p-5', tom.card, destaque && 'col-span-2 sm:col-span-1']}>
+<div class:list={classeCard}>
   <p class={`text-xs font-medium sm:text-sm ${tom.suave}`}>{rotulo}</p>
   <p
     class={`mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-3xl ${tom.valor}`}
     title={compacto ? completo : undefined}
   >
-    {compacto ? (
-      <>
-        <span class="sm:hidden" aria-hidden="true">{compacto}</span>
-        <span class="sr-only sm:not-sr-only">{completo}</span>
-      </>
-    ) : (
-      completo
-    )}
+    {compacto && <span class="sm:hidden" aria-hidden="true">{compacto}</span>}
+    <span class={compacto ? 'sr-only sm:not-sr-only' : undefined}>{completo}</span>
   </p>
   {indicador && (
     <p class={`${pill} ${cores[indicador.avaliacao]}`}>
