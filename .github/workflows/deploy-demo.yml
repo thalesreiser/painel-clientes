@@ -149,3 +149,32 @@ jobs:
           [ -n "$ALIAS" ] && body="$body"$'\n\n'"Branch alias: $ALIAS"
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body" \
             --edit-last --create-if-none
+
+  # Production only: a failed build or deploy on main opens (or comments on) one tracking issue.
+  alert:
+    name: alert on production deploy failure
+    needs: [build, deploy]
+    if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on the deploy-failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          label=deploy-failure
+          gh label create "$label" --repo "$GITHUB_REPOSITORY" --color B60205 \
+            --description 'Production deploy of the public demo failed' 2>/dev/null || true
+          body="Production deploy of the demo failed for $SHA (attempt $GITHUB_RUN_ATTEMPT)."
+          body="$body"$'\n\n'"Run: $RUN_URL"$'\n\n'"See docs/runbook-demo.md (If the deploy fails)."
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$label" --state open \
+            --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --label "$label" \
+              --title 'Demo production deploy failed' --body "$body"
+          fi
