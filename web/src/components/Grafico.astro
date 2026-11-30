@@ -24,14 +24,14 @@ const celula = (valor: number | null | undefined) =>
 const rotulo = descricao ?? `Gráfico de ${tipo === 'linha' ? 'linha' : 'barras'}: ${titulo}`;
 ---
 
-<figure class="rounded border border-gray-200 p-4">
-  <figcaption class="mb-2 text-sm font-semibold text-gray-700">
+<figure class="surface-glass motion-enter p-5">
+  <figcaption class="mb-3 text-base font-semibold text-dusk-900">
     {titulo}
-    {nota && <span class="text-xs font-normal text-gray-500">· {nota}</span>}
+    {nota && <span class="text-xs font-normal text-dusk-500">· {nota}</span>}
   </figcaption>
   <div
     id={id}
-    class="h-64 w-full"
+    class="h-72 w-full sm:h-80"
     role="img"
     aria-label={rotulo}
     data-grafico={JSON.stringify(config)}
