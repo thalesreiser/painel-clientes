@@ -59,7 +59,11 @@ const pill = 'mt-2 inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mediu
     class={`mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-3xl ${tom.valor}`}
     title={compacto ? completo : undefined}
   >
-    {compacto && <span class="sm:hidden" aria-hidden="true">{compacto}</span>}
+    {compacto && (
+      <span class="sm:hidden" aria-hidden="true">
+        {compacto}
+      </span>
+    )}
     <span class={compacto ? 'sr-only sm:not-sr-only' : undefined}>{completo}</span>
   </p>
   {indicador && (
