@@ -56,12 +56,13 @@ const comparativo = periodos.map(([rotulo, chave]) => {
   const { mes, ...totais } = dados?.comparativo[chave] ?? { mes: '' };
   return { periodo: `${rotulo} (${rotuloMes(mes)})`, ...totais };
 });
-const seriesFluxo = [
-  { nome: 'Realizado', kpi: 'fluxo_caixa_realizado', valores: fluxo?.realizado ?? [] },
-  { nome: 'Previsto', kpi: 'fluxo_caixa_previsto', valores: fluxo?.previsto ?? [] },
-]
-  .filter((serie) => ativo(serie.kpi))
-  .map(({ nome, valores }) => ({ nome, valores }));
+const seriesFluxo: { nome: string; valores: (number | null)[] }[] = [];
+if (fluxo && ativo('fluxo_caixa_realizado')) {
+  seriesFluxo.push({ nome: 'Realizado', valores: fluxo.realizado });
+}
+if (fluxo && ativo('fluxo_caixa_previsto')) {
+  seriesFluxo.push({ nome: 'Previsto', valores: fluxo.previsto });
+}
 const semPainel = 'Este modelo de painel não faz parte da demonstração.';
 const exemplo = financeiro?.exemplo ? ' · Dados fictícios de exemplo' : '';
 const subtitulo = `Referência: ${rotuloMes(mesRef ?? '')}${exemplo}`;
