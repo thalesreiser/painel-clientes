@@ -83,7 +83,7 @@ test('line type, reduced motion and single series hide legend', () => {
 test('formats compact axis labels in BRL and slices configs', () => {
   const opcao = montarOpcaoGrafico(config, { corPrimaria: '#000', semMovimento: false });
   const eixo = opcao.yAxis as { axisLabel: { formatter: (v: number) => string } };
-  assert.equal(eixo.axisLabel.formatter(1500), 'R$ 1.500,00');
+  assert.equal(eixo.axisLabel.formatter(1500).replace(/\s/g, ' '), 'R$ 1,5 mil');
   assert.deepEqual(recortarConfig(config, 1, 2).categorias, ['fev']);
   assert.deepEqual(recortarConfig(config, 1, 2).series[1], { nome: 'Despesa', valores: [900] });
 });
