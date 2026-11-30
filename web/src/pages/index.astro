@@ -106,9 +106,7 @@ const janelas = [
       Mês
       <select name="mes" class="rounded border border-gray-300 px-2 py-1">
         {meses.map((mes) => (
-          <option value={mes} selected={mes === mesRef}>
-            {rotuloMes(mes)}
-          </option>
+          <option value={mes} selected={mes === mesRef}>{rotuloMes(mes)}</option>
         ))}
       </select>
     </label>
