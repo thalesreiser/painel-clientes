@@ -77,7 +77,10 @@ const atualizacao = iso && rotuloAtualizacao(iso, cliente.fuso);
     <>
       <div class="mt-1 text-sm text-gray-600">
         <p>{subtitulo}</p>
-        <p>Última atualização: <time datetime={iso}>{atualizacao}</time></p>
+        <p>
+          Última atualização:
+          <time datetime={iso}>{atualizacao}</time>
+        </p>
       </div>
 
       <section
