@@ -9,9 +9,11 @@ interface Props {
   anterior?: number;
   /** Whether a higher value is good (receita) or bad (despesa). */
   melhorQuando?: 'maior' | 'menor';
+  /** Small neutral note, e.g. the reference date of a snapshot card. */
+  nota?: string;
 }
 
-const { rotulo, valor, formato = 'numero', anterior, melhorQuando = 'maior' } = Astro.props;
+const { rotulo, valor, formato = 'numero', anterior, melhorQuando = 'maior', nota } = Astro.props;
 const indicador = anterior === undefined ? null : indicadorVariacao(valor, anterior, melhorQuando);
 const cores = { boa: 'text-green-700', ruim: 'text-red-700', neutra: 'text-gray-600' };
 const setas = { alta: '▲', baixa: '▼', estavel: '–' };
@@ -28,4 +30,5 @@ const setas = { alta: '▲', baixa: '▼', estavel: '–' };
       <span class="sr-only">{indicador.descricao}</span>
     </p>
   )}
+  {nota && <p class="mt-1 text-xs text-gray-500">{nota}</p>}
 </div>

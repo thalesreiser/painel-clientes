@@ -11,9 +11,13 @@ export interface Props {
   formato?: FormatoValor;
   /** Short text summary read by screen readers instead of the drawing. */
   descricao?: string;
+  /** id of the drawing element, for scripts that update the chart (period filter). */
+  id?: string;
+  /** Small neutral note next to the title, e.g. the reference date. */
+  nota?: string;
 }
 
-const { tipo, titulo, categorias, series, formato = 'numero', descricao } = Astro.props;
+const { tipo, titulo, categorias, series, formato = 'numero', descricao, id, nota } = Astro.props;
 const config: ConfigGrafico = { tipo, categorias, series, formato };
 const celula = (valor: number | null | undefined) =>
   valor === null || valor === undefined ? '–' : formatarValor(valor, formato);
@@ -21,8 +25,12 @@ const rotulo = descricao ?? `Gráfico de ${tipo === 'linha' ? 'linha' : 'barras'
 ---
 
 <figure class="rounded border border-gray-200 p-4">
-  <figcaption class="mb-2 text-sm font-semibold text-gray-700">{titulo}</figcaption>
+  <figcaption class="mb-2 text-sm font-semibold text-gray-700">
+    {titulo}
+    {nota && <span class="text-xs font-normal text-gray-500">· {nota}</span>}
+  </figcaption>
   <div
+    id={id}
     class="h-64 w-full"
     role="img"
     aria-label={rotulo}

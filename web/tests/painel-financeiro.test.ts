@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { validarFinanceiro } from '../src/lib/dados-financeiro.ts';
 import {
+  comparativoDoMes,
+  deslocarMes,
+  mesesDisponiveis,
   montarKpis,
   rotuloDia,
   rotuloMes,
@@ -44,4 +47,32 @@ test('cash flow splits realised and forecast days', () => {
   const fluxo = seriesFluxoCaixa(dados);
   assert.deepEqual(fluxo.realizado, [6200, -2600, null, null]);
   assert.deepEqual(fluxo.previsto, [null, null, 1500, -4800]);
+});
+
+test('shifts months across years', () => {
+  assert.equal(deslocarMes('2026-01', -1), '2025-12');
+  assert.equal(deslocarMes('2026-10', -12), '2025-10');
+});
+
+test('period filter offers the exported months, oldest first', () => {
+  assert.deepEqual(mesesDisponiveis(dados), ['2026-07', '2026-08', '2026-09', '2026-10']);
+});
+
+test('comparison for an earlier month comes from the monthly totals, zero-filled', () => {
+  const comparativo = comparativoDoMes(dados, '2026-08');
+  assert.equal(comparativo.atual.receita, 201800);
+  assert.equal(comparativo.mes_anterior.receita, 190300);
+  assert.deepEqual(comparativo.mesmo_mes_ano_anterior, {
+    mes: '2025-08',
+    receita: 0,
+    despesa: 0,
+    resultado: 0,
+  });
+  assert.equal(comparativoDoMes(dados, '2026-10'), dados.comparativo);
+});
+
+test('KPIs follow the chosen month', () => {
+  const [receita] = montarKpis(dados, ['receita'], '2026-09');
+  assert.equal(receita?.valor, 196400);
+  assert.equal(receita?.anterior, 201800);
 });

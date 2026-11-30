@@ -46,3 +46,12 @@ export function montarOpcaoGrafico(
     })),
   };
 }
+
+/** Keeps categories [inicio, fim) and the matching values (period filter, RF-05). */
+export function recortarConfig(config: ConfigGrafico, inicio: number, fim: number): ConfigGrafico {
+  return {
+    ...config,
+    categorias: config.categorias.slice(inicio, fim),
+    series: config.series.map((serie) => ({ ...serie, valores: serie.valores.slice(inicio, fim) })),
+  };
+}
