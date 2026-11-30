@@ -95,6 +95,17 @@ const janelas = [
   ['6 meses', 6],
   ['3 meses', 3],
 ] as const;
+// Cash-flow window: realised days up to the reference date, forecast days always shown.
+const diasRealizados = fluxo.realizado.filter((valor) => valor !== null).length;
+const janelasFluxo = (
+  [
+    ['Últimos 30 dias + previsão', 30],
+    ['Últimos 60 dias + previsão', 60],
+    ['Últimos 90 dias + previsão', 90],
+    ['Só previsão (30 dias)', 7],
+    ['Tudo', 0],
+  ] as const
+).filter(([, dias]) => dias <= diasRealizados);
 // Filter controls: 44px targets on the Aurora hairline.
 const rotuloControle = 'flex flex-col gap-1 text-xs font-medium text-dusk-500';
 const controle =
@@ -139,6 +150,16 @@ const controle =
           Período do gráfico
           <select name="janela" class={controle}>
             {janelas.map(([rotulo, valor]) => (
+              <option value={valor}>{rotulo}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {seriesFluxo.length > 0 && (
+        <label class={rotuloControle}>
+          Período do fluxo
+          <select name="janela_fluxo" class={controle}>
+            {janelasFluxo.map(([rotulo, valor]) => (
               <option value={valor}>{rotulo}</option>
             ))}
           </select>
@@ -204,6 +225,7 @@ const controle =
     )}
     {seriesFluxo.length > 0 && (
       <GraficoLinha
+        id="grafico-fluxo"
         titulo="Fluxo de caixa diário: realizado x previsto"
         categorias={fluxo.categorias}
         series={seriesFluxo}
@@ -278,13 +300,24 @@ const controle =
 
 <script>
   import { atualizarGrafico, renderizarTodos } from '../lib/graficos.ts';
-  import { recortarConfig, type ConfigGrafico } from '../lib/opcoes-grafico.ts';
+  import { recortarConfig, recortarFluxo, type ConfigGrafico } from '../lib/opcoes-grafico.ts';
 
   const filtro = document.querySelector<HTMLFormElement>('[data-filtro]');
   const grafico = document.querySelector<HTMLElement>('#grafico-resultado');
   const completo: ConfigGrafico | null = grafico && JSON.parse(grafico.dataset.grafico ?? '');
+  // The cash-flow chart follows the reference date, not the month filter.
+  const graficoFluxo = document.querySelector<HTMLElement>('#grafico-fluxo');
+  const completoFluxo: ConfigGrafico | null =
+    graficoFluxo && JSON.parse(graficoFluxo.dataset.grafico ?? '');
+
+  function filtrarFluxo(): void {
+    if (!filtro || !graficoFluxo || !completoFluxo) return;
+    const dias = Number(new FormData(filtro).get('janela_fluxo') ?? 0);
+    atualizarGrafico(graficoFluxo, recortarFluxo(completoFluxo, dias));
+  }
 
   function aplicarFiltro(): void {
+    filtrarFluxo();
     const selecao = filtro?.elements.namedItem('mes');
     if (!filtro || !(selecao instanceof HTMLSelectElement)) return;
     const mes = selecao.value;

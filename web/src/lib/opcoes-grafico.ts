@@ -123,3 +123,23 @@ export function recortarConfig(config: ConfigGrafico, inicio: number, fim: numbe
     series: config.series.map((serie) => ({ ...serie, valores: serie.valores.slice(inicio, fim) })),
   };
 }
+
+/**
+ * Index of the reference day in a cash-flow config: the last realised value, or the day before the
+ * first forecast value when the realised series is off. -1 when neither series has data.
+ */
+export function indiceReferencia(config: ConfigGrafico): number {
+  const valores = (nome: string) => config.series.find((serie) => serie.nome === nome)?.valores;
+  const realizado = valores('Realizado') ?? [];
+  for (let i = realizado.length - 1; i >= 0; i--) {
+    if (realizado[i] !== null) return i;
+  }
+  const primeiro = (valores('Previsto') ?? []).findIndex((valor) => valor !== null);
+  return primeiro === -1 ? -1 : primeiro - 1;
+}
+
+/** Keeps the last `dias` days up to the reference date plus every forecast day; 0 keeps it all. */
+export function recortarFluxo(config: ConfigGrafico, dias: number): ConfigGrafico {
+  const inicio = dias ? Math.max(0, indiceReferencia(config) + 1 - dias) : 0;
+  return recortarConfig(config, inicio, config.categorias.length);
+}
