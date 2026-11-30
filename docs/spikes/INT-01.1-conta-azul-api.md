@@ -180,7 +180,13 @@ nothing here is built in this spike.
 
 ## Questions for Thales
 
+All answered on 2026-11-30. Q-A, Q-B and Q-D (with Q-02) are recorded in
+[ADR 005](../adr/005-conta-azul-connector-cash-basis.md); Q-C in
+[tax-reform-saas ADR 011](https://github.com/thalesreiser/tax-reform-saas/blob/develop/docs/adr/011-conta-azul-token-storage.md).
+
 ### Q-A: payment date and account per installment
+
+- **Decided (2026-11-30):** option 1, because the default is cash basis. See ADR 005.
 
 - **Option 1:** call the installment detail for every paid installment. Full data; more calls.
 - **Option 2:** use only the search result; `dt_pagamento` and `nm_conta` stay empty for Conta
@@ -190,6 +196,10 @@ nothing here is built in this spike.
 
 ### Q-B: development app and test account (Q-04)
 
+- **Decided (2026-11-30):** a third option: no real API access until a pilot needs it. Build from
+  the published spec with synthetic fixtures; the pilot runs on CSV/XLSX exports; never use a
+  prospect or pilot office account before a signed data processing agreement. See ADR 005.
+
 - **Option 1:** Thales registers a development app in the Conta Azul Developer Portal with his own
   account and checks whether it receives fictitious data.
 - **Option 2:** use a pilot office's account with its written consent, recording and anonymising
@@ -197,6 +207,9 @@ nothing here is built in this spike.
 - **Recommendation:** option 1 first; it costs nothing if available and keeps real data out.
 
 ### Q-C: where the tokens live (security)
+
+- **Decided (2026-11-30):** option 2; the encryption key is in the platform secrets, never in
+  GitHub secrets per office. See tax-reform-saas ADR 011.
 
 - **Option 1:** GitHub Actions secrets per office in the tax-reform-saas repository. Simple, but
   rotating refresh tokens cannot be written back by the job without a privileged token, and adding
@@ -209,6 +222,9 @@ nothing here is built in this spike.
   the SaaS already isolates offices. This is a security decision and needs an ADR in tax-reform-saas.
 
 ### Q-D: incremental vs full daily load
+
+- **Decided (2026-11-30):** option 1 for the pilot; option 2 later if limits require it. See
+  ADR 005.
 
 - **Option 1:** full window (24 months) daily. Simple and self-healing; more calls.
 - **Option 2:** incremental via `alteracoes` with an overlap. Fewer calls; depends on an endpoint
