@@ -4,7 +4,8 @@ import { formatarValor, type FormatoValor } from './formato.ts';
 
 export interface SerieGrafico {
   nome: string;
-  valores: number[];
+  /** null leaves a gap (e.g. forecast days in the realised series). */
+  valores: (number | null)[];
 }
 
 export interface ConfigGrafico {
