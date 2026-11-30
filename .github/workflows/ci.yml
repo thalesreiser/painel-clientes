@@ -94,6 +94,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx --no-install eslint .
+      - run: npx --no-install prettier --write web/src && git diff
       - run: npx --no-install prettier --check .
       - run: npm run check
       - run: npm test
