@@ -38,31 +38,24 @@ const cores = destaque
       neutra: 'rounded-full bg-dusk-100 text-dusk-600',
     };
 const setas = { alta: '▲', baixa: '▼', estavel: '–' };
+const tom = destaque
+  ? { card: 'surface-brand', suave: 'text-white/90', valor: 'text-white' }
+  : { card: 'surface-glass', suave: 'text-dusk-500', valor: 'text-dusk-900' };
+const pill = 'mt-2 inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium tabular-nums';
 ---
 
-<div class:list={['motion-enter p-5', destaque ? 'surface-brand' : 'surface-glass']}>
-  <p class:list={['text-sm font-medium', destaque ? 'text-white/90' : 'text-dusk-500']}>
-    {rotulo}
-  </p>
-  <p
-    class:list={[
-      'mt-1 text-3xl font-semibold tracking-tight tabular-nums',
-      destaque ? 'text-white' : 'text-dusk-900',
-    ]}
-  >
+<div class={`motion-enter p-5 ${tom.card}`}>
+  <p class={`text-sm font-medium ${tom.suave}`}>{rotulo}</p>
+  <p class={`mt-1 text-3xl font-semibold tracking-tight tabular-nums ${tom.valor}`}>
     {formatarValor(valor, formato)}
   </p>
   {indicador && (
-    <p
-      class={`mt-2 inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium tabular-nums ${cores[indicador.avaliacao]}`}
-    >
+    <p class={`${pill} ${cores[indicador.avaliacao]}`}>
       <span aria-hidden="true">
         {setas[indicador.tendencia]} {indicador.texto}
       </span>
       <span class="sr-only">{indicador.descricao}</span>
     </p>
   )}
-  {nota && (
-    <p class:list={['mt-2 text-xs', destaque ? 'text-white/90' : 'text-dusk-500']}>{nota}</p>
-  )}
+  {nota && <p class={`mt-2 text-xs ${tom.suave}`}>{nota}</p>}
 </div>
