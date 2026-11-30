@@ -15,6 +15,8 @@ export interface Props {
 
 const { tipo, titulo, categorias, series, formato = 'numero', descricao } = Astro.props;
 const config: ConfigGrafico = { tipo, categorias, series, formato };
+const celula = (valor: number | null | undefined) =>
+  valor === null || valor === undefined ? '–' : formatarValor(valor, formato);
 const rotulo = descricao ?? `Gráfico de ${tipo === 'linha' ? 'linha' : 'barras'}: ${titulo}`;
 ---
 
@@ -41,7 +43,7 @@ const rotulo = descricao ?? `Gráfico de ${tipo === 'linha' ? 'linha' : 'barras'
         <tr>
           <th scope="row">{categoria}</th>
           {series.map((serie) => (
-            <td>{formatarValor(serie.valores[i] ?? 0, formato)}</td>
+            <td>{celula(serie.valores[i])}</td>
           ))}
         </tr>
       ))}
