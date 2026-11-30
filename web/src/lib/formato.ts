@@ -14,6 +14,19 @@ const formatadorVariacao = new Intl.NumberFormat('pt-BR', {
   signDisplay: 'exceptZero',
 });
 
+const formatadorCompacto = new Intl.NumberFormat('pt-BR', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+/** Short value for chart axes and narrow cards, e.g. "R$ 120 mil", "-R$ 1,2 mi", "12,5%". */
+export function formatarCompacto(valor: number, formato: FormatoValor = 'numero'): string {
+  if (formato === 'percentual') return formatarValor(valor, formato);
+  const numero = formatadorCompacto.format(Math.abs(valor));
+  const sinal = valor < 0 ? '-' : '';
+  return formato === 'moeda' ? `${sinal}R$ ${numero}` : `${sinal}${numero}`;
+}
+
 export function formatarValor(valor: number, formato: FormatoValor = 'numero'): string {
   return formatadores[formato].format(valor);
 }

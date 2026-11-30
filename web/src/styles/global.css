@@ -93,6 +93,12 @@
   --aurora-increase-bg: rgb(251 146 60 / 0.18);
 }
 
+/* No automatic text zoom on iOS in landscape. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   background-color: var(--aurora-page-via);
   background-image: linear-gradient(

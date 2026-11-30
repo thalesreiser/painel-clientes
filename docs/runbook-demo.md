@@ -35,3 +35,16 @@ leaks, revoke it in Cloudflare and create a new one.
 
 Create a new token with the same permission, run `gh secret set CLOUDFLARE_API_TOKEN` again and
 delete the old token in Cloudflare.
+
+## If the deploy fails
+
+A failed build or deploy on `main` opens an issue labelled `deploy-failure` with the run link, or
+comments on the one already open. Pull request runs never open issues.
+
+1. Open the run from the issue and read the failed step (`gh run view <run-id> --log-failed`).
+2. **Cloudflare error 10500** (internal error) is transient: use **Re-run failed jobs**. No code
+   change is needed.
+3. **HTTP 401/403** from Cloudflare: the token expired or lost its permission; see
+   [Rotating the token](#rotating-the-token).
+4. A build or `dbt build` failure is a code problem: fix it through a pull request as usual.
+5. Once a run on `main` succeeds, close the `deploy-failure` issue with a link to that run.

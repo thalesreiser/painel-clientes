@@ -119,7 +119,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx --no-install eslint .
-      - run: npx --no-install prettier --check .
+      # On failure, print the exact changes Prettier wants, so they can be applied by hand.
+      - name: Prettier
+        run: |
+          if ! npx --no-install prettier --check .; then
+            npx --no-install prettier --write . > /dev/null
+            git --no-pager diff
+            exit 1
+          fi
       - run: npm run check
       - run: npm test
       # Real demo exports from the dbt job (DAD-02.4), fetched after lint because the exported

@@ -1,5 +1,10 @@
 ---
-import { formatarValor, indicadorVariacao, type FormatoValor } from '../lib/formato.ts';
+import {
+  formatarCompacto,
+  formatarValor,
+  indicadorVariacao,
+  type FormatoValor,
+} from '../lib/formato.ts';
 
 interface Props {
   rotulo: string;
@@ -41,13 +46,25 @@ const setas = { alta: '▲', baixa: '▼', estavel: '–' };
 const tom = destaque
   ? { card: 'surface-brand', suave: 'text-white/90', valor: 'text-white' }
   : { card: 'surface-glass', suave: 'text-dusk-500', valor: 'text-dusk-900' };
+const completo = formatarValor(valor, formato);
+// Two cards per row on phones (decision D1): long amounts switch to "R$ 1,2 mi" below `sm`.
+const compacto = !destaque && completo.length > 11 ? formatarCompacto(valor, formato) : null;
+const classeCard = ['motion-enter p-4 sm:p-5', tom.card, destaque && 'col-span-2 sm:col-span-1'];
 const pill = 'mt-2 inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium tabular-nums';
 ---
 
-<div class={`motion-enter p-5 ${tom.card}`}>
-  <p class={`text-sm font-medium ${tom.suave}`}>{rotulo}</p>
-  <p class={`mt-1 text-3xl font-semibold tracking-tight tabular-nums ${tom.valor}`}>
-    {formatarValor(valor, formato)}
+<div class:list={classeCard}>
+  <p class={`text-xs font-medium sm:text-sm ${tom.suave}`}>{rotulo}</p>
+  <p
+    class={`mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-3xl ${tom.valor}`}
+    title={compacto ? completo : undefined}
+  >
+    {compacto && (
+      <span class="sm:hidden" aria-hidden="true">
+        {compacto}
+      </span>
+    )}
+    <span class={compacto ? 'sr-only sm:not-sr-only' : undefined}>{completo}</span>
   </p>
   {indicador && (
     <p class={`${pill} ${cores[indicador.avaliacao]}`}>
