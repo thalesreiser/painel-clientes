@@ -180,7 +180,7 @@ nothing here is built in this spike.
 
 ## Questions for Thales
 
-Answered on 2026-11-30 except Q-B. Q-A and Q-D (with Q-02) are recorded in
+All answered on 2026-11-30. Q-A, Q-B and Q-D (with Q-02) are recorded in
 [ADR 005](../adr/005-conta-azul-connector-cash-basis.md); Q-C in
 [tax-reform-saas ADR 011](https://github.com/thalesreiser/tax-reform-saas/blob/develop/docs/adr/011-conta-azul-token-storage.md).
 
@@ -196,7 +196,9 @@ Answered on 2026-11-30 except Q-B. Q-A and Q-D (with Q-02) are recorded in
 
 ### Q-B: development app and test account (Q-04)
 
-- **Status:** open.
+- **Decided (2026-11-30):** a third option: no real API access until a pilot needs it. Build from
+  the published spec with synthetic fixtures; the pilot runs on CSV/XLSX exports; never use a
+  prospect or pilot office account before a signed data processing agreement. See ADR 005.
 
 - **Option 1:** Thales registers a development app in the Conta Azul Developer Portal with his own
   account and checks whether it receives fictitious data.
