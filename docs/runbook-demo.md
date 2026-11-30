@@ -1,7 +1,7 @@
 # Runbook: public demo on Cloudflare Pages
 
 The workflow `.github/workflows/deploy-demo.yml` builds the `demo-bpo` demo exactly like CI (demo
-data, ingest, `dbt build`, mart export when available, site build) and publishes `web/dist` to the
+data, ingest, `dbt build`, mart export, site build) and publishes `web/dist` to the
 Cloudflare Pages project `painel-demo`:
 
 - **Push to `main`:** production deploy.
