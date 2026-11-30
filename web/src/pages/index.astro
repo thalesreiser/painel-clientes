@@ -25,7 +25,7 @@ const dados = financeiro.dados;
 // Period filter (RF-05): every month is rendered at build time and the inactive ones are hidden.
 const meses = mesesDisponiveis(dados);
 const atual = dados.comparativo.atual.mes;
-const mesRef = meses.includes(atual) ? atual : (meses.at(-1) ?? atual);
+const mesRef = meses.find((mes) => mes === atual) ?? meses.at(-1) ?? atual;
 const fluxo = seriesFluxoCaixa(dados);
 const colunasVencidos = [
   { chave: 'contraparte', rotulo: 'Cliente/Fornecedor' },
