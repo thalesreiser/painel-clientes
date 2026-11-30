@@ -11,22 +11,45 @@ interface Props {
   melhorQuando?: 'maior' | 'menor';
   /** Small neutral note, e.g. the reference date of a snapshot card. */
   nota?: string;
+  /** Lead card on the brand gradient with white text (decision C: Resultado). */
+  destaque?: boolean;
 }
 
-const { rotulo, valor, formato = 'numero', anterior, melhorQuando = 'maior', nota } = Astro.props;
+const {
+  rotulo,
+  valor,
+  formato = 'numero',
+  anterior,
+  melhorQuando = 'maior',
+  nota,
+  destaque = false,
+} = Astro.props;
 const indicador = anterior === undefined ? null : indicadorVariacao(valor, anterior, melhorQuando);
-// Worse stays red until decision B; Aurora's ember would be 'pill-increase'.
-const cores = {
-  boa: 'pill-gain',
-  ruim: 'rounded-full bg-ruby-50 text-ruby-700',
-  neutra: 'rounded-full bg-dusk-100 text-dusk-600',
-};
+// Increases in ember, not red (decision B). On the gradient the pills sit on white for contrast.
+const cores = destaque
+  ? {
+      boa: 'rounded-full bg-white text-mint-700',
+      ruim: 'rounded-full bg-white text-ember-700',
+      neutra: 'rounded-full bg-white text-dusk-600',
+    }
+  : {
+      boa: 'pill-gain',
+      ruim: 'pill-increase',
+      neutra: 'rounded-full bg-dusk-100 text-dusk-600',
+    };
 const setas = { alta: '▲', baixa: '▼', estavel: '–' };
 ---
 
-<div class="surface-glass motion-enter border-t-4 border-t-primaria p-5">
-  <p class="text-sm font-medium text-dusk-500">{rotulo}</p>
-  <p class="mt-1 text-3xl font-semibold tracking-tight text-dusk-900 tabular-nums">
+<div class:list={['motion-enter p-5', destaque ? 'surface-brand' : 'surface-glass']}>
+  <p class:list={['text-sm font-medium', destaque ? 'text-white/90' : 'text-dusk-500']}>
+    {rotulo}
+  </p>
+  <p
+    class:list={[
+      'mt-1 text-3xl font-semibold tracking-tight tabular-nums',
+      destaque ? 'text-white' : 'text-dusk-900',
+    ]}
+  >
     {formatarValor(valor, formato)}
   </p>
   {indicador && (
@@ -39,5 +62,7 @@ const setas = { alta: '▲', baixa: '▼', estavel: '–' };
       <span class="sr-only">{indicador.descricao}</span>
     </p>
   )}
-  {nota && <p class="mt-2 text-xs text-dusk-500">{nota}</p>}
+  {nota && (
+    <p class:list={['mt-2 text-xs', destaque ? 'text-white/90' : 'text-dusk-500']}>{nota}</p>
+  )}
 </div>

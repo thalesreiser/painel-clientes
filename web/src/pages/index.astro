@@ -90,10 +90,10 @@ if (ativo('fluxo_caixa_previsto')) {
 const iso = dados.meta.dt_atualizacao;
 const atualizacao = rotuloAtualizacao(iso, cliente.fuso);
 const janelas = [
-  ['Todos', 0],
-  ['Últimos 12', 12],
-  ['Últimos 6', 6],
-  ['Últimos 3', 3],
+  ['Tudo', 0],
+  ['12 meses', 12],
+  ['6 meses', 6],
+  ['3 meses', 3],
 ] as const;
 // Filter controls: 44px targets on the Aurora hairline.
 const rotuloControle = 'flex flex-col gap-1 text-xs font-medium text-dusk-500';
@@ -136,7 +136,7 @@ const controle =
       </label>
       {ativo('resultado') && (
         <label class={rotuloControle}>
-          Meses no gráfico
+          Período do gráfico
           <select name="janela" class={controle}>
             {janelas.map(([rotulo, valor]) => (
               <option value={valor}>{rotulo}</option>
@@ -172,7 +172,7 @@ const controle =
       aria-label="Indicadores"
       data-periodo={vista.mes}
       hidden={vista.oculto}
-      class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+      class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       {vista.kpis.map((kpi) => (
         <KpiCard
@@ -182,6 +182,7 @@ const controle =
           anterior={kpi.anterior}
           melhorQuando={kpi.melhorQuando}
           nota={kpi.nota}
+          destaque={kpi.chave === 'resultado'}
         />
       ))}
     </section>
