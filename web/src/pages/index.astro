@@ -62,25 +62,23 @@ const seriesFluxo = [
 ]
   .filter((serie) => ativo(serie.kpi))
   .map(({ nome, valores }) => ({ nome, valores }));
+const semPainel = 'Este modelo de painel não faz parte da demonstração.';
+const exemplo = financeiro?.exemplo ? ' · Dados fictícios de exemplo' : '';
+const subtitulo = `Referência: ${rotuloMes(mesRef ?? '')}${exemplo}`;
+const iso = dados?.meta.dt_atualizacao ?? '';
+const atualizacao = iso && rotuloAtualizacao(iso, cliente.fuso);
 ---
 
 <Base>
   <h1 class="text-xl font-semibold sm:text-2xl">{cliente.nome}</h1>
-  {
-    !dados && (
-      <p class="mt-2 text-sm text-gray-600">Este modelo de painel não faz parte da demonstração.</p>
-    )
-  }
+  {!dados && <p class="mt-2 text-sm text-gray-600">{semPainel}</p>}
   {
     dados && mesRef && (
       <>
-        <p class="mt-1 text-sm text-gray-600">
-          Referência: {rotuloMes(mesRef)} · Última atualização:{' '}
-          <time datetime={dados.meta.dt_atualizacao}>
-            {rotuloAtualizacao(dados.meta.dt_atualizacao, cliente.fuso)}
-          </time>
-          {financeiro?.exemplo && ' · Dados fictícios de exemplo'}
-        </p>
+        <div class="mt-1 text-sm text-gray-600">
+          <p>{subtitulo}</p>
+          <p>Última atualização: <time datetime={iso}>{atualizacao}</time></p>
+        </div>
 
         <section
           aria-label="Indicadores"

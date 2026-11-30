@@ -10,17 +10,16 @@ import {
   seriesFluxoCaixa,
 } from '../src/lib/painel-financeiro.ts';
 
-const bruto: unknown = JSON.parse(
-  readFileSync(new URL('../src/data/__exemplo__/financeiro.json', import.meta.url), 'utf-8'),
-);
-const dados = validarFinanceiro(bruto, 'fixture');
+const fixture = new URL('../src/data/__exemplo__/financeiro.json', import.meta.url);
+const dados = validarFinanceiro(JSON.parse(readFileSync(fixture, 'utf-8')), 'fixture');
 
 test('fixture matches the contract', () => {
   assert.equal(dados.meta.moeda, 'BRL');
 });
 
 test('rejects a file outside the contract with the file name', () => {
-  assert.throws(() => validarFinanceiro({ meta: {} }, 'x/financeiro.json'), /x\/financeiro\.json/);
+  const invalido = () => validarFinanceiro({ meta: {} }, 'x/financeiro.json');
+  assert.throws(invalido, /x\/financeiro\.json/);
 });
 
 test('formats months and days in pt-BR', () => {
