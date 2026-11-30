@@ -29,27 +29,23 @@ const celula = (coluna: Coluna, valor: string | number | undefined) =>
     <caption class="sr-only">{legenda}</caption>
     <thead class="bg-gray-50 text-gray-700">
       <tr>
-        {
-          colunas.map((coluna) => (
-            <th scope="col" class:list={['px-3 py-2 font-semibold', coluna.formato && 'text-right']}>
-              {coluna.rotulo}
-            </th>
-          ))
-        }
+        {colunas.map((coluna) => (
+          <th scope="col" class:list={['px-3 py-2 font-semibold', coluna.formato && 'text-right']}>
+            {coluna.rotulo}
+          </th>
+        ))}
       </tr>
     </thead>
     <tbody>
-      {
-        linhas.map((linha) => (
-          <tr class="border-t border-gray-200">
-            {colunas.map((coluna) => (
-              <td class:list={['px-3 py-2', coluna.formato && 'text-right tabular-nums']}>
-                {celula(coluna, linha[coluna.chave])}
-              </td>
-            ))}
-          </tr>
-        ))
-      }
+      {linhas.map((linha) => (
+        <tr class="border-t border-gray-200">
+          {colunas.map((coluna) => (
+            <td class:list={['px-3 py-2', coluna.formato && 'text-right tabular-nums']}>
+              {celula(coluna, linha[coluna.chave])}
+            </td>
+          ))}
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

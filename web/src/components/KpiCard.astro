@@ -20,14 +20,12 @@ const setas = { alta: '▲', baixa: '▼', estavel: '–' };
 <div class="rounded border border-t-4 border-gray-200 border-t-primaria p-4">
   <p class="text-sm text-gray-600">{rotulo}</p>
   <p class="mt-1 text-2xl font-semibold tabular-nums">{formatarValor(valor, formato)}</p>
-  {
-    indicador && (
-      <p class={`mt-1 text-sm tabular-nums ${cores[indicador.avaliacao]}`}>
-        <span aria-hidden="true">
-          {setas[indicador.tendencia]} {indicador.texto}
-        </span>
-        <span class="sr-only">{indicador.descricao}</span>
-      </p>
-    )
-  }
+  {indicador && (
+    <p class={`mt-1 text-sm tabular-nums ${cores[indicador.avaliacao]}`}>
+      <span aria-hidden="true">
+        {setas[indicador.tendencia]} {indicador.texto}
+      </span>
+      <span class="sr-only">{indicador.descricao}</span>
+    </p>
+  )}
 </div>

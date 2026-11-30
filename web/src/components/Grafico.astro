@@ -20,27 +20,31 @@ const rotulo = descricao ?? `Gráfico de ${tipo === 'linha' ? 'linha' : 'barras'
 
 <figure class="rounded border border-gray-200 p-4">
   <figcaption class="mb-2 text-sm font-semibold text-gray-700">{titulo}</figcaption>
-  <div class="h-64 w-full" role="img" aria-label={rotulo} data-grafico={JSON.stringify(config)}>
-  </div>
+  <div
+    class="h-64 w-full"
+    role="img"
+    aria-label={rotulo}
+    data-grafico={JSON.stringify(config)}
+  ></div>
   <table class="sr-only">
     <caption>{titulo}</caption>
     <thead>
       <tr>
         <th scope="col">Período</th>
-        {series.map((serie) => <th scope="col">{serie.nome}</th>)}
+        {series.map((serie) => (
+          <th scope="col">{serie.nome}</th>
+        ))}
       </tr>
     </thead>
     <tbody>
-      {
-        categorias.map((categoria, i) => (
-          <tr>
-            <th scope="row">{categoria}</th>
-            {series.map((serie) => (
-              <td>{formatarValor(serie.valores[i] ?? 0, formato)}</td>
-            ))}
-          </tr>
-        ))
-      }
+      {categorias.map((categoria, i) => (
+        <tr>
+          <th scope="row">{categoria}</th>
+          {series.map((serie) => (
+            <td>{formatarValor(serie.valores[i] ?? 0, formato)}</td>
+          ))}
+        </tr>
+      ))}
     </tbody>
   </table>
 </figure>
