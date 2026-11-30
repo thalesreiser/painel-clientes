@@ -1,0 +1,51 @@
+---
+import { formatarValor, type FormatoValor } from '../lib/formato.ts';
+
+interface Coluna {
+  chave: string;
+  rotulo: string;
+  /** Numeric columns are formatted and right-aligned. */
+  formato?: FormatoValor;
+}
+
+interface Props {
+  legenda: string;
+  colunas: Coluna[];
+  linhas: Record<string, string | number>[];
+}
+
+const { legenda, colunas, linhas } = Astro.props;
+const celula = (coluna: Coluna, valor: string | number | undefined) =>
+  typeof valor === 'number' ? formatarValor(valor, coluna.formato) : (valor ?? '');
+---
+
+<div
+  class="overflow-x-auto rounded border border-gray-200"
+  role="region"
+  aria-label={legenda}
+  tabindex="0"
+>
+  <table class="w-full min-w-max text-left text-sm">
+    <caption class="sr-only">{legenda}</caption>
+    <thead class="bg-gray-50 text-gray-700">
+      <tr>
+        {colunas.map((coluna) => (
+          <th scope="col" class:list={['px-3 py-2 font-semibold', coluna.formato && 'text-right']}>
+            {coluna.rotulo}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {linhas.map((linha) => (
+        <tr class="border-t border-gray-200">
+          {colunas.map((coluna) => (
+            <td class:list={['px-3 py-2', coluna.formato && 'text-right tabular-nums']}>
+              {celula(coluna, linha[coluna.chave])}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

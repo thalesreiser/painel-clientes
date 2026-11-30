@@ -1,0 +1,31 @@
+---
+import { formatarValor, indicadorVariacao, type FormatoValor } from '../lib/formato.ts';
+
+interface Props {
+  rotulo: string;
+  valor: number;
+  formato?: FormatoValor;
+  /** Value of the previous period; enables the change indicator. */
+  anterior?: number;
+  /** Whether a higher value is good (receita) or bad (despesa). */
+  melhorQuando?: 'maior' | 'menor';
+}
+
+const { rotulo, valor, formato = 'numero', anterior, melhorQuando = 'maior' } = Astro.props;
+const indicador = anterior === undefined ? null : indicadorVariacao(valor, anterior, melhorQuando);
+const cores = { boa: 'text-green-700', ruim: 'text-red-700', neutra: 'text-gray-600' };
+const setas = { alta: '▲', baixa: '▼', estavel: '–' };
+---
+
+<div class="rounded border border-t-4 border-gray-200 border-t-primaria p-4">
+  <p class="text-sm text-gray-600">{rotulo}</p>
+  <p class="mt-1 text-2xl font-semibold tabular-nums">{formatarValor(valor, formato)}</p>
+  {indicador && (
+    <p class={`mt-1 text-sm tabular-nums ${cores[indicador.avaliacao]}`}>
+      <span aria-hidden="true">
+        {setas[indicador.tendencia]} {indicador.texto}
+      </span>
+      <span class="sr-only">{indicador.descricao}</span>
+    </p>
+  )}
+</div>

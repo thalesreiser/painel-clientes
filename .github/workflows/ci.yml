@@ -112,6 +112,7 @@ jobs:
       - run: npx --no-install eslint .
       - run: npx --no-install prettier --check .
       - run: npm run check
+      - run: npm test
       - run: npm run build
 
   clientes-json:
