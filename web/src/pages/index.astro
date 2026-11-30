@@ -234,7 +234,7 @@ const janelas = [
 
   const filtro = document.querySelector<HTMLFormElement>('[data-filtro]');
   const grafico = document.querySelector<HTMLElement>('#grafico-resultado');
-  const completo = grafico && (JSON.parse(grafico.dataset.grafico ?? '') as ConfigGrafico);
+  const completo: ConfigGrafico | null = grafico && JSON.parse(grafico.dataset.grafico ?? '');
 
   function aplicarFiltro(): void {
     const selecao = filtro?.elements.namedItem('mes');
