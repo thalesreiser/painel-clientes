@@ -16,16 +16,16 @@ SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "cliente.schema.
 _SCHEMA = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 _DEFS = _SCHEMA["$defs"]
 
-Template = Literal["financeiro", "entregas"]
+Template = Literal["financeiro"]
 
-KPIS: dict[str, frozenset[str]] = {
-    t: frozenset(_DEFS[f"kpis_{t}"]["enum"]) for t in ("financeiro", "entregas")
-}
+TEMPLATES: tuple[str, ...] = tuple(_SCHEMA["properties"]["template"]["enum"])
+
+KPIS: dict[str, frozenset[str]] = {t: frozenset(_DEFS[f"kpis_{t}"]["enum"]) for t in TEMPLATES}
 COLUNAS: dict[str, frozenset[str]] = {
-    t: frozenset(_DEFS[f"colunas_{t}"]["propertyNames"]["enum"]) for t in ("financeiro", "entregas")
+    t: frozenset(_DEFS[f"colunas_{t}"]["propertyNames"]["enum"]) for t in TEMPLATES
 }
 COLUNAS_OBRIGATORIAS: dict[str, frozenset[str]] = {
-    t: frozenset(_DEFS[f"colunas_{t}"]["required"]) for t in ("financeiro", "entregas")
+    t: frozenset(_DEFS[f"colunas_{t}"]["required"]) for t in TEMPLATES
 }
 
 Texto = Annotated[str, Field(min_length=1)]

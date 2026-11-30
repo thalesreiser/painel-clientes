@@ -16,7 +16,7 @@ and repository docs are in English.
 
 - Staging is the only layer that reads `source()`: one model per source table, no joins and no
   business rules. It renames, casts and standardizes.
-- Each template (`financeiro`, `entregas`) has its own folder under `marts/`; models used by
+- Each template (today only `financeiro`) has its own folder under `marts/`; models used by
   more than one template live in `marts/comum/`.
 - Every model has a YAML entry next to it (`_<folder>.yml`) describing the model, its **grain**
   and every column.

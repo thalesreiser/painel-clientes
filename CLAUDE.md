@@ -17,7 +17,6 @@ card.
 
 - **RN-01:** result = revenue - expenses in the period. Cash or accrual basis depends on Q-02; do not
   pick one until it is answered.
-- **RN-02:** a delivery is on time when the delivery date is on or before the promised date.
 - **RN-03:** amounts are in BRL; dates are converted to UTC-3 only for presentation, as in
   `dbt-dw-api`.
 - Business rules ship with dbt or pytest tests. Cases validated with a pilot office become tests that

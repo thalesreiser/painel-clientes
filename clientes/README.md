@@ -8,4 +8,3 @@ Each file follows `schemas/cliente.schema.json` (the single source of truth), ch
 Authorised e-mails never go here (ADR 003).
 
 - `demo-bpo.json`: `financeiro` template, CSV source.
-- `demo-transportadora.json`: `entregas` template, XLSX source.

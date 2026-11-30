@@ -69,26 +69,26 @@ def test_csv_com_rejeitados(tmp_path: Path) -> None:
     assert len(relatorio.splitlines()) == 4
 
 
-def _cliente_entregas(tmp_path: Path) -> Path:
+def _cliente_xlsx(tmp_path: Path) -> Path:
     dados = {
-        "id": "teste-entregas",
-        "nome": "Transportes Fictícios",
-        "template": "entregas",
+        "id": "teste-xlsx",
+        "nome": "Comércio Fictício",
+        "template": "financeiro",
         "fonte": {
             "tipo": "xlsx",
-            "arquivos": ["entregas.xlsx"],
-            "aba": "Entregas",
+            "arquivos": ["lancamentos.xlsx"],
+            "aba": "Lançamentos",
             "mapeamento_colunas": {
-                "id_entrega": "CT-e",
-                "dt_prevista": "Previsão",
-                "dt_entrega": "Entregue",
-                "nm_cliente": "Destinatário",
-                "tp_status": "Status",
-                "nr_volumes": "Volumes",
+                "id_lancamento": "Código",
+                "dt_vencimento": "Vencimento",
+                "dt_pagamento": "Pagamento",
+                "vl_lancamento": "Valor",
+                "tp_lancamento": "Tipo",
+                "nm_categoria": "Categoria",
             },
         },
-        "kpis_ativos": ["entregas_por_dia"],
-        "marca": {"nome": "Transportes Fictícios", "cor_primaria": "#654321"},
+        "kpis_ativos": ["receita"],
+        "marca": {"nome": "Comércio Fictício", "cor_primaria": "#654321"},
     }
     path = tmp_path / "cliente.json"
     path.write_text(json.dumps(dados), encoding="utf-8")
@@ -98,28 +98,30 @@ def _cliente_entregas(tmp_path: Path) -> Path:
 def test_xlsx_via_cli(tmp_path: Path) -> None:
     livro = Workbook()
     aba = livro.active
-    aba.title = "Entregas"
-    aba.append(["CT-e", "Previsão", "Entregue", "Destinatário", "Status", "Volumes"])
-    aba.append([1001, datetime(2026, 3, 2), "03/03/2026", " Loja A ", "entregue", 4])
-    aba.append([1002, "2026-03-05", None, "Loja B", "pendente", "dois"])
-    livro.save(tmp_path / "entregas.xlsx")
+    aba.title = "Lançamentos"
+    aba.append(["Código", "Vencimento", "Pagamento", "Valor", "Tipo", "Categoria"])
+    aba.append([1001, datetime(2026, 3, 2), "03/03/2026", 12.5, "Receita", " Vendas "])
+    aba.append([1002, "2026-03-05", "31/02/2026", "abc", "Despesa", "Aluguel"])
+    livro.save(tmp_path / "lancamentos.xlsx")
     db = tmp_path / "out" / "painel.duckdb"
-    cliente = str(_cliente_entregas(tmp_path))
+    cliente = str(_cliente_xlsx(tmp_path))
     assert main(["--cliente", cliente, "--dados", str(tmp_path), "--db", str(db)]) == 0
     with duckdb.connect(str(db)) as con:
-        linhas = con.execute("SELECT * FROM raw_entregas").fetchall()
+        linhas = con.execute("SELECT * FROM raw_financeiro").fetchall()
         rejeitados = con.execute(
-            "SELECT nr_linha, nm_coluna FROM raw_entregas_rejeitados ORDER BY nm_coluna"
+            "SELECT nr_linha, nm_coluna FROM raw_financeiro_rejeitados ORDER BY nm_coluna"
         ).fetchall()
-    assert linhas == [("1001", date(2026, 3, 2), date(2026, 3, 3), "Loja A", "entregue", 4)]
-    assert rejeitados == [(3, "dt_entrega"), (3, "nr_volumes")]
+    assert linhas == [
+        ("1001", date(2026, 3, 2), date(2026, 3, 3), Decimal("12.50"), "Receita", "Vendas")
+    ]
+    assert rejeitados == [(3, "dt_pagamento"), (3, "vl_lancamento")]
 
 
 def test_coluna_mapeada_ausente(tmp_path: Path) -> None:
     livro = Workbook()
-    livro.active.title = "Entregas"
-    livro.active.append(["CT-e"])
-    livro.save(tmp_path / "entregas.xlsx")
-    cliente = load_cliente(_cliente_entregas(tmp_path))
+    livro.active.title = "Lançamentos"
+    livro.active.append(["Código"])
+    livro.save(tmp_path / "lancamentos.xlsx")
+    cliente = load_cliente(_cliente_xlsx(tmp_path))
     with pytest.raises(ArquivoInvalidoError, match="ausentes"):
         carregar(cliente, tmp_path, tmp_path / "x.duckdb")

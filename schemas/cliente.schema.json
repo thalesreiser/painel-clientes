@@ -10,7 +10,7 @@
     "$schema": { "type": "string" },
     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "nome": { "type": "string", "minLength": 1 },
-    "template": { "enum": ["financeiro", "entregas"] },
+    "template": { "enum": ["financeiro"] },
     "fonte": {
       "type": "object",
       "additionalProperties": false,
@@ -62,17 +62,6 @@
           }
         }
       }
-    },
-    {
-      "if": { "properties": { "template": { "const": "entregas" } } },
-      "then": {
-        "properties": {
-          "kpis_ativos": { "items": { "$ref": "#/$defs/kpis_entregas" } },
-          "fonte": {
-            "properties": { "mapeamento_colunas": { "$ref": "#/$defs/colunas_entregas" } }
-          }
-        }
-      }
     }
   ],
   "$defs": {
@@ -90,15 +79,6 @@
         "comparativo_ano_anterior"
       ]
     },
-    "kpis_entregas": {
-      "enum": [
-        "entregas_por_dia",
-        "taxa_no_prazo",
-        "ocorrencias",
-        "desempenho_por_cliente",
-        "desempenho_por_rota"
-      ]
-    },
     "colunas_financeiro": {
       "type": "object",
       "required": ["dt_vencimento", "vl_lancamento", "tp_lancamento", "nm_categoria"],
@@ -113,23 +93,6 @@
           "nm_categoria",
           "nm_conta",
           "nm_contraparte"
-        ]
-      }
-    },
-    "colunas_entregas": {
-      "type": "object",
-      "required": ["id_entrega", "dt_prevista", "dt_entrega", "nm_cliente", "tp_status"],
-      "propertyNames": {
-        "enum": [
-          "id_entrega",
-          "dt_coleta",
-          "dt_prevista",
-          "dt_entrega",
-          "nm_cliente",
-          "nm_rota",
-          "tp_status",
-          "tp_ocorrencia",
-          "nr_volumes"
         ]
       }
     }
