@@ -95,14 +95,44 @@ def test_keeps_refresh_token_when_not_rotated():
     assert store.load(OFFICE).refresh_token == "old-refresh-xyz"
 
 
-def test_save_failure_does_not_hand_out_new_token():
-    class FailingStore(InMemoryTokenStore):
-        def save(self, office_id, tokens):
-            raise OSError("db down")
+class FlakyStore(InMemoryTokenStore):
+    def __init__(self, tokens, failures):
+        super().__init__(tokens)
+        self.failures = failures
+        self.attempts = 0
 
-    provider = make_provider(FailingStore({OFFICE: EXPIRED}), ok(ROTATED))
-    with pytest.raises(OSError):
-        provider()
+    def save(self, office_id, tokens):
+        self.attempts += 1
+        if self.attempts <= self.failures:
+            raise OSError("db down")
+        super().save(office_id, tokens)
+
+
+def make_retry_provider(store, sleeps):
+    http = httpx.Client(transport=httpx.MockTransport(ok(ROTATED)))
+    return TokenProvider(
+        OFFICE, store, OAuthConfig(), http=http, clock=lambda: NOW, sleep=sleeps.append
+    )
+
+
+def test_save_is_retried_with_backoff():
+    sleeps = []
+    store = FlakyStore({OFFICE: EXPIRED}, failures=2)
+    assert make_retry_provider(store, sleeps)() == "new-access-abc"
+    assert store.attempts == 3
+    assert sleeps == [1.0, 2.0]
+    assert store.load(OFFICE).refresh_token == "new-refresh-abc"
+
+
+def test_save_failure_does_not_hand_out_new_token():
+    sleeps = []
+    store = FlakyStore({OFFICE: EXPIRED}, failures=99)
+    with pytest.raises(ContaAzulAuthError, match="after 3 attempts") as exc:
+        make_retry_provider(store, sleeps)()
+    assert store.attempts == 3
+    assert sleeps == [1.0, 2.0]
+    assert "new-access-abc" not in str(exc.value)
+    assert store.load(OFFICE) == EXPIRED
 
 
 def test_invalid_grant_requires_reauthorisation():
