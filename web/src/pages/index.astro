@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import GraficoBarras from '../components/GraficoBarras.astro';
 import GraficoLinha from '../components/GraficoLinha.astro';
 import KpiCard from '../components/KpiCard.astro';
-import Tabela from '../components/Tabela.astro';
+import Tabela, { type ColunaTabela } from '../components/Tabela.astro';
 import { carregarCliente } from '../lib/cliente.ts';
 import { carregarFinanceiro } from '../lib/carregar-financeiro.ts';
 import {
@@ -29,12 +29,12 @@ const meses = mesesDisponiveis(dados);
 const atual = dados.comparativo.atual.mes;
 const mesRef = meses.find((mes) => mes === atual) ?? meses.at(-1) ?? atual;
 const fluxo = seriesFluxoCaixa(dados);
-const colunasVencidos = [
+const colunasVencidos: ColunaTabela[] = [
   { chave: 'contraparte', rotulo: 'Cliente/Fornecedor' },
   { chave: 'categoria', rotulo: 'Categoria' },
-  { chave: 'vencimento', rotulo: 'Vencimento' },
-  { chave: 'atraso', rotulo: 'Dias de atraso', formato: 'numero' as const },
-  { chave: 'valor', rotulo: 'Valor', formato: 'moeda' as const },
+  { chave: 'vencimento', rotulo: 'Vencimento', noCartao: ['venc. ', ''] },
+  { chave: 'atraso', rotulo: 'Dias de atraso', formato: 'numero', noCartao: ['', ' dias'] },
+  { chave: 'valor', rotulo: 'Valor', formato: 'moeda' },
 ];
 const linhasVencidos = (tipo: 'pagar' | 'receber') =>
   dados.vencidos[tipo].top.map((t) => ({
@@ -109,7 +109,7 @@ const janelasFluxo = (
 // Filter controls: 44px targets on the Aurora hairline.
 const rotuloControle = 'flex flex-col gap-1 text-xs font-medium text-dusk-500';
 const controle =
-  'h-11 rounded-xl border border-linha bg-white/80 px-3 text-sm font-normal text-dusk-900';
+  'h-11 w-full rounded-xl border border-linha bg-white/80 px-3 text-base font-normal text-dusk-900 sm:w-auto sm:text-sm';
 ---
 
 <Base exemplo={financeiro.exemplo}>
@@ -133,7 +133,7 @@ const controle =
 
     <form
       data-filtro
-      class="flex flex-wrap items-end gap-3 text-sm lg:surface-glass lg:p-3 print:hidden"
+      class="grid grid-cols-2 items-end gap-3 text-sm sm:flex sm:flex-wrap lg:surface-glass lg:p-3 print:hidden"
     >
       <label class={rotuloControle}>
         Mês
@@ -168,7 +168,7 @@ const controle =
       <button
         type="button"
         data-imprimir
-        class="inline-flex h-11 items-center gap-2 rounded-xl border border-iris-200 bg-white px-4 font-medium text-iris-700 hover:bg-iris-50"
+        class="hidden h-11 items-center gap-2 rounded-xl sm:inline-flex border border-iris-200 bg-white px-4 font-medium text-iris-700 hover:bg-iris-50"
       >
         <svg
           aria-hidden="true"
@@ -193,7 +193,7 @@ const controle =
       aria-label="Indicadores"
       data-periodo={vista.mes}
       hidden={vista.oculto}
-      class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-3"
     >
       {vista.kpis.map((kpi) => (
         <KpiCard
@@ -209,7 +209,7 @@ const controle =
     </section>
   ))}
 
-  <section class="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
+  <section class="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-2">
     {ativo('resultado') && (
       <GraficoBarras
         id="grafico-resultado"
@@ -237,8 +237,8 @@ const controle =
 
   <div class="print:break-before-page">
     {vistasComparativo.map((vista) => (
-      <section class="mt-8" data-periodo={vista.mes} hidden={vista.oculto}>
-        <h2 class="mb-3 text-base font-semibold text-dusk-900">Comparativo</h2>
+      <section class="mt-6 sm:mt-8" data-periodo={vista.mes} hidden={vista.oculto}>
+        <h2 class="mb-3 text-lg font-semibold text-dusk-900">Comparativo</h2>
         <Tabela
           legenda="Comparativo com o mês anterior e o mesmo mês do ano anterior"
           colunas={[
@@ -252,10 +252,10 @@ const controle =
       </section>
     ))}
 
-    <section class="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <section class="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-2">
       {ativo('contas_pagar_vencidas') && (
         <div>
-          <h2 class="mb-3 text-base font-semibold text-dusk-900">
+          <h2 class="mb-3 text-lg font-semibold text-dusk-900">
             Contas a pagar vencidas
             <span class="text-sm font-normal text-dusk-500">· {posicao}</span>
           </h2>
@@ -263,12 +263,13 @@ const controle =
             legenda="Maiores contas a pagar vencidas"
             colunas={colunasVencidos}
             linhas={linhasVencidos('pagar')}
+            cartaoNoMobile
           />
         </div>
       )}
       {ativo('contas_receber_vencidas') && (
         <div>
-          <h2 class="mb-3 text-base font-semibold text-dusk-900">
+          <h2 class="mb-3 text-lg font-semibold text-dusk-900">
             Contas a receber vencidas
             <span class="text-sm font-normal text-dusk-500">· {posicao}</span>
           </h2>
@@ -276,14 +277,15 @@ const controle =
             legenda="Maiores contas a receber vencidas"
             colunas={colunasVencidos}
             linhas={linhasVencidos('receber')}
+            cartaoNoMobile
           />
         </div>
       )}
     </section>
 
     {vistasCategorias.map((vista) => (
-      <section class="mt-8" data-periodo={vista.mes} hidden={vista.oculto}>
-        <h2 class="mb-3 text-base font-semibold text-dusk-900">Principais categorias do mês</h2>
+      <section class="mt-6 sm:mt-8" data-periodo={vista.mes} hidden={vista.oculto}>
+        <h2 class="mb-3 text-lg font-semibold text-dusk-900">Principais categorias do mês</h2>
         <Tabela
           legenda={`Principais categorias de ${rotuloMes(vista.mes)}`}
           colunas={[
@@ -331,6 +333,12 @@ const controle =
       const inicio = janela ? Math.max(0, fim - janela) : 0;
       atualizarGrafico(grafico, recortarConfig(completo, inicio, fim));
     }
+  }
+
+  // Phones start the monthly chart on the last 6 months (decision D3); 12 x 3 bars do not fit.
+  const janela = filtro?.elements.namedItem('janela');
+  if (janela instanceof HTMLSelectElement && window.matchMedia('(max-width: 639px)').matches) {
+    janela.value = '6';
   }
 
   filtro?.addEventListener('change', aplicarFiltro);

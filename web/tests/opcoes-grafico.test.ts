@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   CINZAS,
   CORES_SERIE,
+  dicaNoTopo,
   indiceReferencia,
   montarOpcaoGrafico,
   recortarConfig,
@@ -79,7 +80,7 @@ test('line type, reduced motion and single series hide legend', () => {
   assert.equal((opcao.legend as { show: boolean }).show, false);
 });
 
-test('formats axis labels in BRL and slices configs', () => {
+test('formats compact axis labels in BRL and slices configs', () => {
   const opcao = montarOpcaoGrafico(config, { corPrimaria: '#000', semMovimento: false });
   const eixo = opcao.yAxis as { axisLabel: { formatter: (v: number) => string } };
   assert.equal(eixo.axisLabel.formatter(1500), 'R$ 1.500,00');
@@ -114,4 +115,37 @@ test('formats tooltip values in BRL', () => {
   const opcao = montarOpcaoGrafico(config, { corPrimaria: '#000', semMovimento: false });
   const dica = opcao.tooltip as { valueFormatter: (v: number) => string };
   assert.equal(dica.valueFormatter(2), 'R$ 2,00');
+});
+
+test('narrow charts move the legend down and shorten month labels', () => {
+  const meses = Array.from({ length: 12 }, (_, i) => `m${i}/26`);
+  const doze = { ...config, categorias: meses };
+  const amb = { corPrimaria: '#000', semMovimento: false };
+  const estreito = montarOpcaoGrafico(doze, { ...amb, largura: 360 });
+  assert.deepEqual(estreito.grid, { left: 8, right: 8, top: 12, bottom: 36, containLabel: true });
+  assert.equal((estreito.legend as { bottom: number }).bottom, 0);
+  assert.equal((estreito.legend as { selectedMode: boolean }).selectedMode, false);
+  const eixoX = estreito.xAxis as { axisLabel: { formatter: (v: string) => string } };
+  assert.equal(eixoX.axisLabel.formatter('jan/26'), 'jan');
+  assert.equal((estreito.series as { barGap: string }[])[0]?.barGap, '10%');
+  const largo = montarOpcaoGrafico(doze, { ...amb, largura: 800 });
+  assert.equal((largo.legend as { top: number }).top, 0);
+  const eixoLargo = largo.xAxis as { axisLabel: { formatter?: unknown } };
+  assert.equal(eixoLargo.axisLabel.formatter, undefined);
+  assert.equal((largo.series as { barGap?: string }[])[0]?.barGap, undefined);
+});
+
+test('marks the reference day on the cash-flow line only', () => {
+  const amb = { corPrimaria: '#000', semMovimento: false };
+  const series = montarOpcaoGrafico(fluxo, amb).series as { markLine?: { data: unknown } }[];
+  assert.deepEqual(series[0]?.markLine?.data, [{ xAxis: '03' }]);
+  assert.equal(series[1]?.markLine, undefined);
+  const barras = montarOpcaoGrafico(config, amb).series as { markLine?: unknown }[];
+  assert.equal(barras[0]?.markLine, undefined);
+});
+
+test('pins the tooltip to the top, inside the chart', () => {
+  const tamanho = { contentSize: [120, 60], viewSize: [300, 280] };
+  assert.deepEqual(dicaNoTopo([50, 200], tamanho), [50, 8]);
+  assert.deepEqual(dicaNoTopo([250, 200], tamanho), [180, 8]);
 });

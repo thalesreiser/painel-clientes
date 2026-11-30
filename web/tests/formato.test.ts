@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   calcularVariacao,
+  formatarCompacto,
   formatarValor,
   formatarVariacao,
   indicadorVariacao,
@@ -17,6 +18,17 @@ test('formats fractions as percent', () => {
 
 test('formats plain numbers with pt-BR separators', () => {
   assert.equal(formatarValor(1234567.891), '1.234.567,89');
+});
+
+test('formats compact values for axes and narrow cards', () => {
+  const compacto = (valor: number, formato?: 'moeda' | 'percentual') =>
+    formatarCompacto(valor, formato).replace(/\s/g, ' ');
+  assert.equal(compacto(120000, 'moeda'), 'R$ 120 mil');
+  assert.equal(compacto(-1234567.89, 'moeda'), '-R$ 1,2 mi');
+  assert.equal(compacto(0, 'moeda'), 'R$ 0');
+  assert.equal(compacto(950, 'moeda'), 'R$ 950');
+  assert.equal(compacto(0.125, 'percentual'), '12,5%');
+  assert.equal(compacto(4500), '4,5 mil');
 });
 
 test('computes relative change', () => {
