@@ -17,11 +17,11 @@
     "build": "npm run build --workspace web"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.4",
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.15.0",
-    "eslint-plugin-astro": "^3.2.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "typescript-eslint": "^8.74.0"
